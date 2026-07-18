@@ -82,7 +82,25 @@
         };
 
         window.logout = () => { location.reload(); };
-
+// --- [연결 테스트 시작] ---
+console.log("Firebase 연결 테스트 시작...");
+try {
+    const testCollection = collection(db, "users");
+    console.log("컬렉션 'users' 접근 성공!");
+    
+    // 강제로 데이터 하나 가져와보기
+    getDocs(testCollection).then((snapshot) => {
+        console.log("데이터 가져오기 성공! 문서 개수:", snapshot.docs.length);
+        if(snapshot.docs.length === 0) {
+            console.warn("경고: 연결은 성공했으나, 'users' 컬렉션에 데이터가 하나도 없습니다.");
+        }
+    }).catch((err) => {
+        console.error("데이터 가져오기 실패 (규칙 확인 필요):", err);
+    });
+} catch(e) {
+    console.error("Firebase 초기화 에러:", e);
+}
+// --- [연결 테스트 끝] ---
         // Firebase 데이터 로드 (실시간)
         onSnapshot(collection(db, "users"), (snapshot) => {
             window.users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
