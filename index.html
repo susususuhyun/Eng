@@ -1048,6 +1048,109 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- Mistake Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div id="detail-badges" class="flex items-center gap-1.5 flex-wrap"></div>
+        <button onclick="window.closeDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <img id="detail-img" class="hidden w-full max-h-64 object-contain rounded-2xl border border-slate-100 bg-slate-50" alt="오답 사진" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <span class="font-extrabold text-slate-500 block mb-1">AI 진단 요약</span>
+          <p id="detail-diagnosis" class="text-slate-800 font-medium leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <span class="font-extrabold text-indigo-600 block mb-1">1줄 액션 처방</span>
+          <p id="detail-prescription" class="text-indigo-950 font-medium leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-extrabold text-slate-800">✍️ 내 말로 요약 수정</label>
+          <button type="button" onclick="window.recheckDetailSummaryAI()" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">🤖 AI 요약 재점검</button>
+        </div>
+        <textarea id="detail-reason" rows="2" placeholder="내가 틀린 진짜 이유" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
+        <textarea id="detail-summary" rows="2" placeholder="친구에게 설명하듯 내 말로 정리한 핵심 원리" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
+        <div id="detail-ai-feedback" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="window.deleteCurrentMistake()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.upgradeDetailStatus()" id="detail-status-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">복습 단계 올리기</button>
+          <button type="button" onclick="window.saveDetailEdits()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">요약 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D-Day Modal -->
+  <div id="dday-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">목표 시험 D-Day 설정</h3>
+        <button onclick="window.closeDdayModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">목표 시험 / 프로젝트명</label>
+          <input type="text" id="dday-input-name" placeholder="예: 1학기 중간고사" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">목표 날짜</label>
+          <input type="date" id="dday-input-date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+      </div>
+      <button type="button" onclick="window.saveDday()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">D-Day 저장하기</button>
+    </div>
+  </div>
+
+  <!-- AI Study Planner Modal -->
+  <div id="ai-planner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">🤖 AI 맞춤 공부 계획 생성기</h3>
+        <button onclick="window.closeAiPlannerModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">계획 단위</label>
+            <select id="ai-plan-unit" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none">
+              <option value="daily">하루 계획</option>
+              <option value="weekly">주간 계획</option>
+              <option value="monthly">월간 계획</option>
+              <option value="annual">연간 로드맵</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">가용 공부 시간</label>
+            <input type="text" id="ai-plan-hours" value="평일 3시간, 주말 5시간" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">핵심 목표 / 집중 과목</label>
+          <input type="text" id="ai-plan-goal" placeholder="예: 수학 함수 약점 보완 + 미래 탐구 20분" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="ai-plan-use-weakness" checked class="w-4 h-4 accent-indigo-600" />
+          내 오답 약점 및 미래 관심사 데이터 자동 반영
+        </label>
+        <button type="button" id="btn-generate-ai-plan" onclick="window.generateAiStudyPlan()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-105 text-white text-xs sm:text-sm font-extrabold transition">
+          <span id="ai-plan-btn-text">AI 맞춤 계획 생성하기</span>
+        </button>
+      </div>
+      <div id="ai-plan-preview-wrap" class="hidden space-y-3 pt-3 border-t border-slate-100">
+        <span class="text-xs font-extrabold text-indigo-700">생성된 맞춤 계획 미리보기</span>
+        <div id="ai-plan-preview-list" class="space-y-1.5 text-xs max-h-56 overflow-y-auto"></div>
+        <button type="button" onclick="window.applyAiStudyPlan()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">
+          ✓ 현재 플래너에 바로 적용하기
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Insight Card Modal -->
   <div id="insight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto">
@@ -1116,6 +1219,489 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS, STATE & BACKGROUND FIREBASE INIT
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'metastudio-default';
+    const LS_USERS_KEY = `metastudio_users_${appId}`;
+    const LS_SESSION_KEY = `metastudio_session_${appId}`;
+    const LS_DATA_PREFIX = `metastudio_data_${appId}_`;
+
+    const SUBJECT_COLORS = {
+      '영어': { bg: 'bg-indigo-100', text: 'text-indigo-700', hex: '#4f46e5' },
+      '수학': { bg: 'bg-violet-100', text: 'text-violet-700', hex: '#7c3aed' },
+      '국어': { bg: 'bg-rose-100', text: 'text-rose-700', hex: '#e11d48' },
+      '과학': { bg: 'bg-emerald-100', text: 'text-emerald-700', hex: '#10b981' },
+      '사회': { bg: 'bg-amber-100', text: 'text-amber-800', hex: '#d97706' },
+      '미래탐구': { bg: 'bg-teal-100', text: 'text-teal-700', hex: '#0d9488' },
+      '기타': { bg: 'bg-slate-100', text: 'text-slate-700', hex: '#64748b' }
+    };
+
+    const DAILY_QUOTES = [
+      { topic: '과학·우주', source: '칼 세이건, 《코스모스》', quote: '“어딘가에 믿을 수 없을 만큼 놀라운 무언가가 알려지기를 기다리고 있다.”' },
+      { topic: 'AI·미래기술', source: 'AI 시대의 미래 역량', quote: '“기계가 정답을 1초 만에 내놓는 시대, 인간의 경쟁력은 더 나은 질문을 설계하는 힘이다.”' },
+      { topic: '철학·인문', source: '소크라테스', quote: '“너 자신을 알라. 무지를 자각하는 것이 진정한 지혜의 시작이다.”' },
+      { topic: '심리·뇌과학', source: '인지심리학 통찰', quote: '“뇌는 단순 암기보다 내 말로 다시 설명하고 연결한 지식을 열 배 더 오래 기억한다.”' },
+      { topic: '문학·예술', source: '생텍쥐페리, 《어린 왕자》', quote: '“가장 중요한 것은 눈에 보이지 않는다. 마음으로 보아야 잘 보인다.”' }
+    ];
+
+    window.getTodayStr = function () {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    function getFutureDateStr(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDefaultPlanner() {
+      return {
+        dday: { name: '목표 시험 (중간고사)', date: getFutureDateStr(28) },
+        daily: {},
+        weekly: {},
+        monthly: {},
+        annual: {
+          finalGoal: '내 말로 설명하는 메타인지 습관을 만들고, 나만의 호기심 융합 포트폴리오 완성하기',
+          quarters: {
+            Q1: { theme: '기초 개념 & 오답 요약 습관화', items: [] },
+            Q2: { theme: '약점 유형 정복 & 호기심 질문 확장', items: [] },
+            Q3: { theme: '타 분야 융합 미니 프로젝트 실행', items: [] },
+            Q4: { theme: '실전 완성 & 연간 성장 회고', items: [] }
+          }
+        }
+      };
+    }
+
+    function getDefaultFuture() {
+      return { core: '', fusion: '', synergy: '', mentorReport: null, curiosities: [], researchNotes: [] };
+    }
+
+    function getDefaultThinking() {
+      return { sessions: [], insights: [] };
+    }
+
+    // App State
+    let db = null, auth = null, isCloudReady = false;
+    let authMode = 'login';
+    let studentProfile = null;
+    let currentTab = 'dashboard';
+    let currentMistakeSubTab = 'register';
+    let currentPlannerSubTab = 'daily';
+    let currentThinkingSubTab = 'chat';
+    let currentThinkingMode = 'ai';
+    let selectedThinkingTopic = '철학·인문';
+    let activeSessionId = null;
+    let currentQuoteIdx = 0;
+
+    let mistakes = [];
+    let grades = [];
+    let planner = getDefaultPlanner();
+    let futureData = getDefaultFuture();
+    let thinkingData = getDefaultThinking();
+
+    let uploadedBase64 = '';
+    let activeDetailId = null;
+    let selectedDailyDate = window.getTodayStr();
+    let weekOffset = 0;
+    let monthOffset = 0;
+    let generatedAiPlanData = null;
+
+    let timerMode = 'pomo25';
+    let timerSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+    let elapsedSessionSeconds = 0;
+
+    let causeChartInstance = null;
+    let gradeChartInstance = null;
+
+    function updateStorageBadge() {
+      const badge = document.getElementById('storage-status-badge');
+      if (!badge) return;
+      if (isCloudReady) {
+        badge.textContent = '☁️ 클라우드 연동';
+        badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold';
+      } else {
+        badge.textContent = '💾 기기 자동저장';
+        badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold';
+      }
+    }
+
+    async function initBackgroundFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          isCloudReady = false;
+          updateStorageBadge();
+          return;
+        }
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        if (!cfg || !cfg.apiKey) {
+          isCloudReady = false;
+          updateStorageBadge();
+          return;
+        }
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        isCloudReady = true;
+      } catch {
+        isCloudReady = false;
+      }
+      updateStorageBadge();
+    }
+
+    // =========================================================================
+    // 2. DUAL-STORAGE STUDENT AUTH & DEMO SAMPLE DATA
+    // =========================================================================
+    async function hashPassword(pw) {
+      try {
+        if (window.crypto?.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`ms_salt_${pw}`));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch { /* fallback below */ }
+      let h = 2166136261;
+      const str = `ms_salt_${pw}`;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function normalizeUserId(raw) {
+      return raw.trim().toLowerCase().replace(/\s+/g, '_');
+    }
+
+    function getLocalUsers() {
+      try { return JSON.parse(localStorage.getItem(LS_USERS_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveLocalUsers(users) {
+      try { localStorage.setItem(LS_USERS_KEY, JSON.stringify(users)); } catch {}
+    }
+
+    async function fetchUserRecord(uid) {
+      const localUsers = getLocalUsers();
+      if (localUsers[uid]) return localUsers[uid];
+      if (isCloudReady && db) {
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', uid));
+          if (snap.exists()) {
+            const rec = snap.data();
+            localUsers[uid] = rec;
+            saveLocalUsers(localUsers);
+            return rec;
+          }
+        } catch { /* ignore */ }
+      }
+      return null;
+    }
+
+    async function saveUserRecord(uid, record) {
+      const localUsers = getLocalUsers();
+      localUsers[uid] = record;
+      saveLocalUsers(localUsers);
+      if (isCloudReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', uid), record);
+        } catch { /* fallback to local already saved */ }
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error-msg');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    window.setAuthMode = function (mode) {
+      authMode = mode;
+      showAuthError('');
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition'
+        : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition'
+        : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition';
+
+      document.getElementById('auth-signup-fields').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-pw-confirm-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-name').required = isSignup;
+      document.getElementById('auth-pw-confirm').required = isSignup;
+      document.getElementById('auth-submit-btn').textContent = isSignup ? '학생 가입하고 시작하기' : '로그인하고 시작하기';
+    };
+
+    window.togglePasswordVisibility = function (inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '숨김' : '보기';
+    };
+
+    window.handleAuthSubmit = async function (event) {
+      event.preventDefault();
+      showAuthError('');
+      const rawId = document.getElementById('auth-id').value.trim();
+      const pw = document.getElementById('auth-pw').value;
+      const uid = normalizeUserId(rawId);
+
+      if (uid.length < 2) { showAuthError('아이디는 2자 이상 입력해 주세요.'); return; }
+      if (pw.length < 4) { showAuthError('비밀번호는 4자 이상 입력해 주세요.'); return; }
+
+      const submitBtn = document.getElementById('auth-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        const pwHash = await hashPassword(pw);
+        const existing = await fetchUserRecord(uid);
+
+        if (authMode === 'signup') {
+          const name = document.getElementById('auth-name').value.trim();
+          const grade = document.getElementById('auth-grade').value;
+          const pwConfirm = document.getElementById('auth-pw-confirm').value;
+          if (!name) { showAuthError('학생 이름(닉네임)을 입력해 주세요.'); return; }
+          if (pw !== pwConfirm) { showAuthError('비밀번호 확인이 일치하지 않습니다.'); return; }
+          if (existing) { showAuthError('이미 사용 중인 아이디입니다. 로그인하거나 다른 아이디를 입력해 주세요.'); return; }
+
+          const newRec = { id: uid, displayId: rawId, name, grade, pwHash, createdAt: Date.now() };
+          await saveUserRecord(uid, newRec);
+          await completeLogin({ id: uid, name, grade });
+          showToast(`환영합니다, ${name}님! 나만의 메타스튜디오가 준비되었습니다.`, 'success');
+        } else {
+          if (!existing) { showAuthError('등록되지 않은 아이디입니다. 먼저 [학생 회원가입]을 진행하거나 체험 계정으로 시작해 보세요.'); return; }
+          if (existing.pwHash !== pwHash) { showAuthError('비밀번호가 일치하지 않습니다. 다시 확인해 주세요.'); return; }
+          await completeLogin({ id: existing.id, name: existing.name, grade: existing.grade || '' });
+          showToast(`다시 오신 걸 환영해요, ${existing.name}님!`, 'success');
+        }
+      } catch {
+        showAuthError('처리 중 일시적인 오류가 발생했습니다. 다시 시도해 주세요.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    function buildSampleData() {
+      const today = window.getTodayStr();
+      const sampleMistakes = [
+        {
+          id: 'sm_1', subject: '수학', subType: '삼차함수 극값과 부호 조건', cause: '조건 누락',
+          diagnosis: '도함수 f\'(x)=0의 근이 주어졌을 때 최고차항 계수의 부호 조건을 놓침',
+          prescription: '문제 첫 줄의 범위와 부호 조건에 형광펜 밑줄 긋기',
+          myReason: '계산이 빨리 풀려서 x>0 범위 조건을 마지막에 확인하지 않고 음수 근까지 포함해 버렸다.',
+          mySummary: '극값을 찾을 때는 f\'(x)=0인 점 좌우에서 부호가 실제로 바뀌는지와 정의역 범위를 꼭 확인해야 한다.',
+          status: 1, image: '', createdAt: Date.now() - 86400000 * 3
+        },
+        {
+          id: 'sm_2', subject: '영어', subType: '빈칸 추론 (역접 연결어)', cause: '추론 오류',
+          diagnosis: '지문 앞부분의 일반 통념에 현혹되어 However 뒤의 필자 주장을 놓침',
+          prescription: 'However/Yet 뒤 문장을 한글로 1줄 재진술한 뒤 선지 대조하기',
+          myReason: '익숙한 단어가 들어간 2번 선지에 바로 손이 갔다.',
+          mySummary: '빈칸 앞뒤의 역접 신호를 만나면 앞의 통념과 정반대 방향의 핵심어를 찾아야 함정에 안 빠진다.',
+          status: 2, image: '', createdAt: Date.now() - 86400000 * 2
+        },
+        {
+          id: 'sm_3', subject: '과학', subType: '생명과학 효소 활성 그래프 해석', cause: '문제 오독',
+          diagnosis: '가로축이 온도가 아닌 pH임을 놓치고 활성 저하 원인을 오판함',
+          prescription: '그래프 문제를 만나면 가로축·세로축 이름부터 소리 내어 읽기',
+          myReason: '', mySummary: '',
+          status: 0, image: '', createdAt: Date.now() - 86400000
+        }
+      ];
+
+      const sampleGrades = [
+        { id: 'sg_1', exam: '3월 학력평가', subject: '수학', score: 82, maxScore: 100, date: getFutureDateStr(-45) },
+        { id: 'sg_2', exam: '3월 학력평가', subject: '영어', score: 86, maxScore: 100, date: getFutureDateStr(-45) },
+        { id: 'sg_3', exam: '1학기 중간고사', subject: '수학', score: 91, maxScore: 100, date: getFutureDateStr(-14) },
+        { id: 'sg_4', exam: '1학기 중간고사', subject: '영어', score: 94, maxScore: 100, date: getFutureDateStr(-14) },
+        { id: 'sg_5', exam: '1학기 중간고사', subject: '과학', score: 89, maxScore: 100, date: getFutureDateStr(-14) }
+      ];
+
+      const samplePlanner = getDefaultPlanner();
+      samplePlanner.dday = { name: '1학기 기말고사', date: getFutureDateStr(24) };
+      samplePlanner.daily[today] = {
+        focusMinutes: 45,
+        condition: '🔥최고',
+        reflection: '과학 그래프 오답을 내 말로 정리하고 나니 축 단위를 먼저 보는 습관이 잡혔다.',
+        tasks: [
+          { id: 'st_1', subject: '수학', slot: '오전', text: '삼차함수 극값 오답 2문제 백지 복습', mins: 30, done: true },
+          { id: 'st_2', subject: '영어', slot: '오후', text: '빈칸 추론 기출 3지문 역접 구조 분석', mins: 35, done: false },
+          { id: 'st_3', subject: '미래탐구', slot: '저녁', text: '생명과학 × 스토리텔링 융합 아이디어 10분 기록', mins: 20, done: false }
+        ]
+      };
+      samplePlanner.annual.quarters.Q1.items = [
+        { id: 'sq_1', text: '오답 노트 내 말로 요약률 80% 달성', done: true },
+        { id: 'sq_2', text: '관심 분야 책 2권 읽고 사고력 토론하기', done: false }
+      ];
+
+      const sampleFuture = {
+        core: '생명과학',
+        fusion: '스토리텔링·디자인',
+        synergy: 'AI에게 복잡한 논문·데이터 요약을 맡기고, 나는 청소년과 대중이 쉽게 공감하는 생명과학 시각 콘텐츠와 질문을 설계한다.',
+        mentorReport: null,
+        curiosities: [
+          {
+            id: 'sc_1', tag: '뇌과학·학습',
+            question: '왜 단순 암기보다 친구에게 내 말로 설명할 때 뇌에 기억이 훨씬 오래 남을까?',
+            hypothesis: '말로 꺼내는 과정에서 뇌가 빈틈을 스스로 감지해 신경 연결을 다시 정리하기 때문 아닐까?',
+            status: '탐구 중', aiExtension: ''
+          }
+        ],
+        researchNotes: [
+          {
+            id: 'sr_1', title: '다큐멘터리 <뇌의 비밀> 시청 후기',
+            connection: '생물 시간의 시냅스 가소성 개념이 영어 지문의 메타인지 전략과 정확히 연결되었다.',
+            aiUse: 'AI에게 시냅스 가소성을 초등학생도 이해할 비유 3가지로 설명해 달라고 요청해 비교해 봄.'
+          }
+        ]
+      };
+
+      const sampleThinking = {
+        sessions: [
+          {
+            id: 'sts_1',
+            topic: 'AI·미래기술',
+            source: 'AI 시대의 미래 역량',
+            quote: '기계가 정답을 1초 만에 내놓는 시대, 인간의 경쟁력은 더 나은 질문을 설계하는 힘이다.',
+            depth: 2,
+            updatedAt: Date.now() - 3600000,
+            messages: [
+              { role: 'model', text: 'AI가 어떤 문제든 1초 만에 답을 내놓는 시대에, 우리가 여전히 스스로 깊이 고민하고 질문을 던져야 하는 결정적 이유는 무엇일까요?' },
+              { role: 'user', text: '질문을 제대로 못 하면 AI가 엉뚱한 답을 주고, 그 답이 맞는지 틀린지도 판단할 수 없기 때문이에요.' },
+              { role: 'model', text: '정답의 진위를 판별하는 기준이 결국 질문하는 사람의 머릿속에 있다는 통찰이 아주 날카로워요! 그렇다면 좋은 질문을 만드는 힘은 타고나는 걸까요, 아니면 매일의 공부와 호기심 습관으로 기를 수 있는 걸까요?' }
+            ]
+          }
+        ],
+        insights: [
+          {
+            id: 'sti_1', topic: 'AI·미래기술',
+            quote: '기계가 정답을 1초 만에 내놓는 시대, 인간의 경쟁력은 더 나은 질문을 설계하는 힘이다.',
+            conclusion: 'AI의 답변을 검증하고 새로운 문제를 정의하려면 내가 먼저 기초 전문성과 메타인지 질문력을 갖춰야 한다.',
+            aiReport: '도구에 종속되지 않고 주도권을 쥐는 핵심 역량을 스스로의 언어로 명쾌하게 도출했습니다.',
+            keywords: '질문 설계력, 메타인지, 휴먼-AI 협업',
+            createdAt: Date.now() - 3000000
+          }
+        ]
+      };
+
+      return { sampleMistakes, sampleGrades, samplePlanner, sampleFuture, sampleThinking };
+    }
+
+    window.startDemoMode = async function () {
+      const demoProfile = { id: 'demo_student', name: '체험학생', grade: '고1', isDemo: true };
+      const existing = loadLocalStudentData(demoProfile.id);
+      if (!existing || (!existing.mistakes?.length && !existing.grades?.length)) {
+        const { sampleMistakes, sampleGrades, samplePlanner, sampleFuture, sampleThinking } = buildSampleData();
+        saveLocalStudentData(demoProfile.id, {
+          mistakes: sampleMistakes, grades: sampleGrades, planner: samplePlanner,
+          futureData: sampleFuture, thinkingData: sampleThinking, updatedAt: Date.now()
+        });
+      }
+      await completeLogin(demoProfile);
+      showToast('✨ 체험 계정으로 입장했습니다! 모든 기능을 자유롭게 테스트해 보세요.', 'success');
+    };
+
+    window.handleLogout = function () {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      studentProfile = null;
+      try { localStorage.removeItem(LS_SESSION_KEY); } catch {}
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('auth-form').reset();
+      showToast('안전하게 로그아웃되었습니다.', 'info');
+    };
+
+    // =========================================================================
+    // 3. DUAL-STORAGE DATA LOAD & PERSISTENCE
+    // =========================================================================
+    function loadLocalStudentData(uid) {
+      try {
+        const raw = localStorage.getItem(LS_DATA_PREFIX + uid);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveLocalStudentData(uid, data) {
+      try { localStorage.setItem(LS_DATA_PREFIX + uid, JSON.stringify(data)); } catch {}
+    }
+
+    async function completeLogin(profile) {
+      studentProfile = profile;
+      try { localStorage.setItem(LS_SESSION_KEY, JSON.stringify(profile)); } catch {}
+
+      let data = loadLocalStudentData(profile.id);
+      if (isCloudReady && db) {
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_records', profile.id));
+          if (snap.exists()) {
+            const cloudData = snap.data();
+            if (!data || (cloudData.updatedAt || 0) > (data.updatedAt || 0)) {
+              data = cloudData;
+              saveLocalStudentData(profile.id, data);
+            }
+          }
+        } catch { /* fallback to local */ }
+      }
+
+      mistakes = Array.isArray(data?.mistakes) ? data.mistakes : [];
+      grades = Array.isArray(data?.grades) ? data.grades : [];
+      planner = data?.planner ? { ...getDefaultPlanner(), ...data.planner } : getDefaultPlanner();
+      futureData = data?.futureData ? { ...getDefaultFuture(), ...data.futureData } : getDefaultFuture();
+      thinkingData = data?.thinkingData ? { ...getDefaultThinking(), ...data.thinkingData } : getDefaultThinking();
+      activeSessionId = thinkingData.sessions?.[0]?.id || null;
+
+      document.getElementById('header-student-name').textContent = profile.grade ? `${profile.name} (${profile.grade})` : profile.name;
+      document.getElementById('header-avatar').textContent = (profile.name || '학').charAt(0);
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateStorageBadge();
+      updateAiStatusBadge();
+      window.switchTab('dashboard');
+    }
+
+    async function persistAllStudentData() {
+      if (!studentProfile) return;
+      const payload = { mistakes, grades, planner, futureData, thinkingData, updatedAt: Date.now() };
+      saveLocalStudentData(studentProfile.id, payload);
+      if (isCloudReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_records', studentProfile.id), payload);
+        } catch { /* local saved safely */ }
+      }
+      refreshActiveView();
+    }
+
+    const persistPlanner = () => persistAllStudentData();
+    const persistFuture = () => persistAllStudentData();
+    const persistThinking = () => persistAllStudentData();
+
+    function refreshActiveView() {
+      const cntEl = document.getElementById('header-archive-count');
+      if (cntEl) cntEl.textContent = String(mistakes.length);
+      if (currentTab === 'dashboard') renderDashboard();
+      else if (currentTab === 'mistakes') { updateMistakeSubTabUI(); window.renderArchive(); }
+      else if (currentTab === 'planner') renderPlanner();
+      else if (currentTab === 'thinking') renderThinkingTab();
+      else if (currentTab === 'future') renderFutureTab();
+      else if (currentTab === 'scores') renderScores();
+    }
 
     // =========================================================================
     // 4. UNIFIED AI SAFE CALLER, JSON EXTRACTOR & SMART FALLBACK ENGINE
@@ -1649,59 +2235,6 @@
         }
       });
     }
-          }
-        };
-        const res = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
-        document.getElementById('m-subject').value = SUBJECT_COLORS[parsed.subject] ? parsed.subject : '기타';
-        document.getElementById('m-subtype').value = parsed.subType || '';
-        document.getElementById('m-cause').value = parsed.cause || '개념 부족';
-        document.getElementById('m-diagnosis').value = parsed.diagnosis || '';
-        document.getElementById('m-prescription').value = parsed.prescription || '';
-        showToast('AI 약점 분석이 완료되었습니다! 이제 내 말로 요약해 보세요.', 'success');
-      } catch {
-        showToast('AI 분석 중 오류가 발생했습니다. 직접 입력해 주세요.', 'error');
-      } finally {
-        btn.disabled = false; txt.textContent = 'Gemini AI 자동 약점 분석';
-      }
-    };
-
-    window.checkSummaryWithAI = async function () {
-      const reason = document.getElementById('m-my-reason').value.trim();
-      const summary = document.getElementById('m-my-summary').value.trim();
-      if (!reason && !summary) { showToast('내 말로 요약을 먼저 작성해 주세요!', 'info'); return; }
-      const btn = document.getElementById('btn-ai-check-summary');
-      const txt = document.getElementById('ai-check-text');
-      btn.disabled = true; txt.textContent = '점검 중...';
-      try {
-        const feedback = await requestSummaryFeedback(
-          document.getElementById('m-subject').value,
-          document.getElementById('m-subtype').value,
-          reason, summary
-        );
-        const box = document.getElementById('ai-summary-feedback-box');
-        box.textContent = feedback;
-        box.classList.remove('hidden');
-      } catch {
-        showToast('AI 점검 중 오류가 발생했습니다.', 'error');
-      } finally {
-        btn.disabled = false; txt.textContent = '🤖 AI 내 요약 점검받기';
-      }
-    };
-
-    async function requestSummaryFeedback(subject, subType, reason, summary) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const prompt = `당신은 따뜻한 메타인지 학습 코치입니다. 학생이 [${subject} - ${subType}] 오답을 내 말로 요약했습니다.
-- 틀린 이유: ${reason}
-- 내 말 핵심 원리: ${summary}
-1) 잘 파악한 점 격려, 2) 논리적 보완 포인트 1가지를 3문장 이내로 친근하게 피드백해 주세요.`;
-      const res = await fetchWithRetry(apiUrl, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      return res.candidates[0].content.parts[0].text;
-    }
 
     window.saveMistake = async function (event) {
       event.preventDefault();
@@ -1871,17 +2404,6 @@
     // =========================================================================
     // 8. STUDY PLANNER (연간 / 월간 / 주간 / 하루 + 집중 타이머 + AI 플래너)
     // =========================================================================
-    window.getTodayStr = function () {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    };
-
-    // Ensure selectedDailyDate uses local timezone date
-    selectedDailyDate = window.getTodayStr();
-
     function formatDateObj(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -2539,6 +3061,178 @@ subject는 영어/수학/국어/과학/사회/미래탐구/기타 중 택1, slot
 
       btn.disabled = false; txt.textContent = 'AI 맞춤 계획 생성하기';
     };
+
+    window.applyAiStudyPlan = async () => {
+      if (!generatedAiPlanData || !generatedAiPlanData.items.length) return;
+      const { unit, items } = generatedAiPlanData;
+      if (unit === 'daily') {
+        const d = ensureDaily(selectedDailyDate);
+        items.forEach((it, idx) => d.tasks.push({ id: `aid_${Date.now()}_${idx}`, subject: it.subject, slot: it.slot, text: it.text, mins: it.mins || 30, done: false }));
+      } else if (unit === 'weekly') {
+        const w = ensureWeekly(getWeekKeyFromOffset(weekOffset));
+        items.forEach((it, idx) => {
+          const dayIdx = idx % 7;
+          if (!w.days[dayIdx]) w.days[dayIdx] = [];
+          w.days[dayIdx].push({ id: `aiw_${Date.now()}_${idx}`, subject: it.subject, text: `[${it.subject}] ${it.text}`, done: false });
+        });
+      } else if (unit === 'monthly') {
+        const { key } = getMonthKeyFromOffset(monthOffset);
+        const m = ensureMonthly(key);
+        items.forEach((it, idx) => m.goals.push({ id: `aim_${Date.now()}_${idx}`, subject: it.subject, text: it.text, done: false }));
+      } else if (unit === 'annual') {
+        const qKeys = ['Q1', 'Q2', 'Q3', 'Q4'];
+        items.forEach((it, idx) => {
+          const qk = qKeys[idx % 4];
+          planner.annual.quarters[qk].items.push({ id: `aia_${Date.now()}_${idx}`, text: `[${it.subject}] ${it.text}`, done: false });
+        });
+      }
+      currentPlannerSubTab = unit;
+      await persistPlanner();
+      window.closeAiPlannerModal();
+      showToast('🤖 AI 맞춤 공부 계획이 플래너에 적용되었습니다!', 'success');
+    };
+
+    // =========================================================================
+    // 8.5. THINKING DEBATE STUDIO (소크라테스형 AI 사고력 챗봇)
+    // =========================================================================
+    window.switchThinkingSubTab = function (sub) {
+      currentThinkingSubTab = sub;
+      document.getElementById('thinking-sub-chat').classList.toggle('hidden', sub !== 'chat');
+      document.getElementById('thinking-sub-insights').classList.toggle('hidden', sub !== 'insights');
+      document.querySelectorAll('.thinking-sub-btn').forEach(btn => {
+        const active = btn.dataset.tsub === sub;
+        btn.className = active ? 'thinking-sub-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-xs transition' : 'thinking-sub-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 transition';
+      });
+      renderThinkingTab();
+    };
+
+    window.setThinkingMode = function (mode) {
+      currentThinkingMode = mode;
+      ['ai', 'custom', 'dilemma'].forEach(m => {
+        document.getElementById(`tmode-panel-${m}`)?.classList.toggle('hidden', m !== mode);
+      });
+      document.querySelectorAll('.thinking-mode-btn').forEach(btn => {
+        const active = btn.dataset.tmode === mode;
+        btn.className = active ? 'thinking-mode-btn p-3 rounded-2xl border-2 border-violet-500 bg-violet-50/50 text-left transition' : 'thinking-mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition';
+      });
+    };
+
+    window.selectThinkingTopic = function (topic) {
+      selectedThinkingTopic = topic;
+      document.querySelectorAll('.ttopic-chip').forEach(btn => {
+        const active = btn.textContent.trim() === topic;
+        btn.className = active ? 'ttopic-chip px-3 py-1.5 rounded-full text-xs font-bold bg-violet-600 text-white' : 'ttopic-chip px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      });
+    };
+
+    window.openNewThinkingView = function () {
+      activeSessionId = null;
+      document.getElementById('thinking-new-view').classList.remove('hidden');
+      document.getElementById('thinking-chat-view').classList.add('hidden');
+      window.setThinkingMode(currentThinkingMode);
+      renderThinkingSessionList();
+    };
+
+    window.selectThinkingSession = function (id) {
+      activeSessionId = id;
+      document.getElementById('thinking-new-view').classList.add('hidden');
+      document.getElementById('thinking-chat-view').classList.remove('hidden');
+      renderThinkingTab();
+    };
+
+    window.deleteThinkingSession = async function (e, id) {
+      e.stopPropagation();
+      thinkingData.sessions = (thinkingData.sessions || []).filter(s => s.id !== id);
+      if (activeSessionId === id) activeSessionId = null;
+      await persistThinking();
+      showToast('토론 기록이 삭제되었습니다.', 'info');
+    };
+
+    function renderThinkingSessionList() {
+      const listEl = document.getElementById('thinking-session-list');
+      const sessions = thinkingData.sessions || [];
+      listEl.innerHTML = sessions.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-8">아직 토론 기록이 없습니다.<br/>우측에서 첫 사고력 토론을 시작해 보세요!</p>`
+        : sessions.map(s => `
+          <div onclick="window.selectThinkingSession('${s.id}')" class="cursor-pointer p-3 rounded-2xl border transition ${s.id === activeSessionId ? 'bg-violet-50 border-violet-400' : 'bg-slate-50/70 border-slate-200 hover:border-violet-300'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-700 text-[10px] font-bold">${s.topic || '사고력'}</span>
+              <button onclick="window.deleteThinkingSession(event, '${s.id}')" class="text-slate-400 hover:text-rose-500 text-xs">×</button>
+            </div>
+            <p class="text-xs font-bold text-slate-800 line-clamp-2">${s.quote}</p>
+            <span class="text-[10px] text-slate-400 mt-1 block">대화 ${s.messages?.length || 0}턴 · 단계 ${s.depth || 1}/4</span>
+          </div>
+        `).join('');
+    }
+
+    function renderThinkingTab() {
+      if (currentThinkingSubTab === 'insights') {
+        const grid = document.getElementById('insights-grid');
+        const list = thinkingData.insights || [];
+        grid.innerHTML = list.length === 0
+          ? `<div class="col-span-full py-12 text-center text-sm text-slate-400 bg-white rounded-3xl border border-slate-200">아직 저장된 통찰 카드가 없습니다. 토론 후 [💎 통찰 카드] 버튼으로 나만의 결론을 기록해 보세요!</div>`
+          : list.map(ins => `
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-bold">#${ins.topic || '사고력'}</span>
+                  <button onclick="window.deleteInsightCard('${ins.id}')" class="text-xs text-slate-400 hover:text-rose-500">삭제</button>
+                </div>
+                <p class="text-xs text-slate-500 line-clamp-2">“${ins.quote}”</p>
+                <div class="p-3 rounded-2xl bg-indigo-50/70 border-l-4 border-indigo-500 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">
+                  ${ins.conclusion}
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed"><strong class="text-violet-700">AI 코멘트:</strong> ${ins.aiReport || ''}</p>
+                ${ins.keywords ? `<p class="text-[11px] font-bold text-emerald-700">📚 ${ins.keywords}</p>` : ''}
+              </div>
+              <button onclick="window.exportInsightToFuture('${ins.id}')" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+                🚀 미래 탐구 노트로 내보내기
+              </button>
+            </div>
+          `).join('');
+        return;
+      }
+
+      renderThinkingSessionList();
+      const session = (thinkingData.sessions || []).find(s => s.id === activeSessionId);
+      if (!session) {
+        document.getElementById('thinking-new-view').classList.remove('hidden');
+        document.getElementById('thinking-chat-view').classList.add('hidden');
+        window.setThinkingMode(currentThinkingMode);
+        return;
+      }
+
+      document.getElementById('thinking-new-view').classList.add('hidden');
+      document.getElementById('thinking-chat-view').classList.remove('hidden');
+      document.getElementById('chat-topic-badge').textContent = session.topic || '사고력';
+      document.getElementById('chat-source-text').textContent = session.source || '사고력 발제문';
+      document.getElementById('chat-quote-text').textContent = `“${session.quote}”`;
+
+      // Update 4-step ladder
+      const depth = Math.min(4, Math.max(1, session.depth || 1));
+      document.querySelectorAll('.ladder-step').forEach(el => {
+        const step = Number(el.dataset.step);
+        el.className = step <= depth
+          ? 'ladder-step px-2 py-1 rounded-lg text-[10px] font-extrabold text-center border border-violet-500 bg-violet-600 text-white'
+          : 'ladder-step px-2 py-1 rounded-lg text-[10px] font-bold text-center border border-slate-200 bg-white text-slate-400';
+      });
+
+      // Render Messages
+      const msgBox = document.getElementById('thinking-messages');
+      msgBox.innerHTML = (session.messages || []).map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed shadow-xs ${isUser ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none'}">
+              ${!isUser ? '<span class="block text-[10px] font-extrabold text-violet-600 mb-1">🏛️ 소크라테스 멘토</span>' : ''}
+              <div class="whitespace-pre-line">${m.text}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
     // Built-in Curated Library for Smart Socratic Fallback (12+ Quotes & Dilemmas)
     const FALLBACK_DEBATE_LIBRARY = [
       { topic: '철학·인문', quote: '너 자신을 알라. 무지를 자각하는 것이 진정한 지혜의 시작이다.', source: '소크라테스', firstQuestion: '우리가 "나는 이걸 이미 안다"고 착각할 때 가장 위험한 점은 무엇일까요? 최근에 안다고 생각했지만 막상 설명하려니 막혔던 경험이 있나요?' },
@@ -2750,330 +3444,6 @@ JSON({quote, source, firstQuestion}) 형식으로, firstQuestion은 3문장 이�
 
       document.getElementById('insight-loading').classList.add('hidden');
       document.getElementById('insight-form-wrap').classList.remove('hidden');
-    };
-
-    window.applyAiStudyPlan = async () => {
-      if (!generatedAiPlanData || !generatedAiPlanData.items.length) return;
-      const { unit, items } = generatedAiPlanData;
-      if (unit === 'daily') {
-        const d = ensureDaily(selectedDailyDate);
-        items.forEach((it, idx) => d.tasks.push({ id: `aid_${Date.now()}_${idx}`, subject: it.subject, slot: it.slot, text: it.text, mins: it.mins || 30, done: false }));
-      } else if (unit === 'weekly') {
-        const w = ensureWeekly(getWeekKeyFromOffset(weekOffset));
-        items.forEach((it, idx) => {
-          const dayIdx = idx % 7;
-          if (!w.days[dayIdx]) w.days[dayIdx] = [];
-          w.days[dayIdx].push({ id: `aiw_${Date.now()}_${idx}`, subject: it.subject, text: `[${it.subject}] ${it.text}`, done: false });
-        });
-      } else if (unit === 'monthly') {
-        const { key } = getMonthKeyFromOffset(monthOffset);
-        const m = ensureMonthly(key);
-        items.forEach((it, idx) => m.goals.push({ id: `aim_${Date.now()}_${idx}`, subject: it.subject, text: it.text, done: false }));
-      } else if (unit === 'annual') {
-        const qKeys = ['Q1', 'Q2', 'Q3', 'Q4'];
-        items.forEach((it, idx) => {
-          const qk = qKeys[idx % 4];
-          planner.annual.quarters[qk].items.push({ id: `aia_${Date.now()}_${idx}`, text: `[${it.subject}] ${it.text}`, done: false });
-        });
-      }
-      currentPlannerSubTab = unit;
-      await persistPlanner();
-      window.closeAiPlannerModal();
-      showToast('🤖 AI 맞춤 공부 계획이 플래너에 적용되었습니다!', 'success');
-    };
-
-    // =========================================================================
-    // 8.5. THINKING DEBATE STUDIO (소크라테스형 AI 사고력 챗봇)
-    // =========================================================================
-    window.switchThinkingSubTab = function (sub) {
-      currentThinkingSubTab = sub;
-      document.getElementById('thinking-sub-chat').classList.toggle('hidden', sub !== 'chat');
-      document.getElementById('thinking-sub-insights').classList.toggle('hidden', sub !== 'insights');
-      document.querySelectorAll('.thinking-sub-btn').forEach(btn => {
-        const active = btn.dataset.tsub === sub;
-        btn.className = active ? 'thinking-sub-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-xs transition' : 'thinking-sub-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 transition';
-      });
-      renderThinkingTab();
-    };
-
-    window.setThinkingMode = function (mode) {
-      currentThinkingMode = mode;
-      ['ai', 'custom', 'dilemma'].forEach(m => {
-        document.getElementById(`tmode-panel-${m}`)?.classList.toggle('hidden', m !== mode);
-      });
-      document.querySelectorAll('.thinking-mode-btn').forEach(btn => {
-        const active = btn.dataset.tmode === mode;
-        btn.className = active ? 'thinking-mode-btn p-3 rounded-2xl border-2 border-violet-500 bg-violet-50/50 text-left transition' : 'thinking-mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition';
-      });
-    };
-
-    window.selectThinkingTopic = function (topic) {
-      selectedThinkingTopic = topic;
-      document.querySelectorAll('.ttopic-chip').forEach(btn => {
-        const active = btn.textContent.trim() === topic;
-        btn.className = active ? 'ttopic-chip px-3 py-1.5 rounded-full text-xs font-bold bg-violet-600 text-white' : 'ttopic-chip px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700';
-      });
-    };
-
-    window.openNewThinkingView = function () {
-      activeSessionId = null;
-      document.getElementById('thinking-new-view').classList.remove('hidden');
-      document.getElementById('thinking-chat-view').classList.add('hidden');
-      window.setThinkingMode(currentThinkingMode);
-      renderThinkingSessionList();
-    };
-
-    window.selectThinkingSession = function (id) {
-      activeSessionId = id;
-      document.getElementById('thinking-new-view').classList.add('hidden');
-      document.getElementById('thinking-chat-view').classList.remove('hidden');
-      renderThinkingTab();
-    };
-
-    window.deleteThinkingSession = async function (e, id) {
-      e.stopPropagation();
-      thinkingData.sessions = (thinkingData.sessions || []).filter(s => s.id !== id);
-      if (activeSessionId === id) activeSessionId = null;
-      await persistThinking();
-      showToast('토론 기록이 삭제되었습니다.', 'info');
-    };
-
-    function renderThinkingSessionList() {
-      const listEl = document.getElementById('thinking-session-list');
-      const sessions = thinkingData.sessions || [];
-      listEl.innerHTML = sessions.length === 0
-        ? `<p class="text-xs text-slate-400 text-center py-8">아직 토론 기록이 없습니다.<br/>우측에서 첫 사고력 토론을 시작해 보세요!</p>`
-        : sessions.map(s => `
-          <div onclick="window.selectThinkingSession('${s.id}')" class="cursor-pointer p-3 rounded-2xl border transition ${s.id === activeSessionId ? 'bg-violet-50 border-violet-400' : 'bg-slate-50/70 border-slate-200 hover:border-violet-300'}">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-700 text-[10px] font-bold">${s.topic || '사고력'}</span>
-              <button onclick="window.deleteThinkingSession(event, '${s.id}')" class="text-slate-400 hover:text-rose-500 text-xs">×</button>
-            </div>
-            <p class="text-xs font-bold text-slate-800 line-clamp-2">${s.quote}</p>
-            <span class="text-[10px] text-slate-400 mt-1 block">대화 ${s.messages?.length || 0}턴 · 단계 ${s.depth || 1}/4</span>
-          </div>
-        `).join('');
-    }
-
-    function renderThinkingTab() {
-      if (currentThinkingSubTab === 'insights') {
-        const grid = document.getElementById('insights-grid');
-        const list = thinkingData.insights || [];
-        grid.innerHTML = list.length === 0
-          ? `<div class="col-span-full py-12 text-center text-sm text-slate-400 bg-white rounded-3xl border border-slate-200">아직 저장된 통찰 카드가 없습니다. 토론 후 [💎 통찰 카드] 버튼으로 나만의 결론을 기록해 보세요!</div>`
-          : list.map(ins => `
-            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-3">
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-bold">#${ins.topic || '사고력'}</span>
-                  <button onclick="window.deleteInsightCard('${ins.id}')" class="text-xs text-slate-400 hover:text-rose-500">삭제</button>
-                </div>
-                <p class="text-xs text-slate-500 line-clamp-2">“${ins.quote}”</p>
-                <div class="p-3 rounded-2xl bg-indigo-50/70 border-l-4 border-indigo-500 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">
-                  ${ins.conclusion}
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed"><strong class="text-violet-700">AI 코멘트:</strong> ${ins.aiReport || ''}</p>
-                ${ins.keywords ? `<p class="text-[11px] font-bold text-emerald-700">📚 ${ins.keywords}</p>` : ''}
-              </div>
-              <button onclick="window.exportInsightToFuture('${ins.id}')" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
-                🚀 미래 탐구 노트로 내보내기
-              </button>
-            </div>
-          `).join('');
-        return;
-      }
-
-      renderThinkingSessionList();
-      const session = (thinkingData.sessions || []).find(s => s.id === activeSessionId);
-      if (!session) {
-        document.getElementById('thinking-new-view').classList.remove('hidden');
-        document.getElementById('thinking-chat-view').classList.add('hidden');
-        window.setThinkingMode(currentThinkingMode);
-        return;
-      }
-
-      document.getElementById('thinking-new-view').classList.add('hidden');
-      document.getElementById('thinking-chat-view').classList.remove('hidden');
-      document.getElementById('chat-topic-badge').textContent = session.topic || '사고력';
-      document.getElementById('chat-source-text').textContent = session.source || '사고력 발제문';
-      document.getElementById('chat-quote-text').textContent = `“${session.quote}”`;
-
-      // Update 4-step ladder
-      const depth = Math.min(4, Math.max(1, session.depth || 1));
-      document.querySelectorAll('.ladder-step').forEach(el => {
-        const step = Number(el.dataset.step);
-        el.className = step <= depth
-          ? 'ladder-step px-2 py-1 rounded-lg text-[10px] font-extrabold text-center border border-violet-500 bg-violet-600 text-white'
-          : 'ladder-step px-2 py-1 rounded-lg text-[10px] font-bold text-center border border-slate-200 bg-white text-slate-400';
-      });
-
-      // Render Messages
-      const msgBox = document.getElementById('thinking-messages');
-      msgBox.innerHTML = (session.messages || []).map(m => {
-        const isUser = m.role === 'user';
-        return `
-          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed shadow-xs ${isUser ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none'}">
-              ${!isUser ? '<span class="block text-[10px] font-extrabold text-violet-600 mb-1">🏛️ 소크라테스 멘토</span>' : ''}
-              <div class="whitespace-pre-line">${m.text}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      msgBox.scrollTop = msgBox.scrollHeight;
-    }
-
-    window.startNewDebate = async function (mode) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      let topic = selectedThinkingTopic;
-      let userQuote = '', userSource = '';
-
-      if (mode === 'custom') {
-        userQuote = document.getElementById('custom-debate-quote').value.trim();
-        userSource = document.getElementById('custom-debate-source').value.trim() || '학생 직접 발제';
-        if (!userQuote) { showToast('토론할 구절이나 지식을 입력해 주세요!', 'info'); return; }
-        topic = '직접 탐구';
-      } else if (mode === 'dilemma') {
-        userQuote = document.getElementById('dilemma-debate-input').value.trim();
-        topic = '딜레마 토론';
-        userSource = '관점 뒤집기 딜레마';
-      } else if (topic.includes('미래 관심사')) {
-        topic = futureData.core ? `${futureData.core} × ${futureData.fusion || '융합'}` : 'AI·미래기술';
-      }
-
-      showToast('소크라테스 멘토가 첫 질문을 준비하고 있습니다...', 'info');
-      try {
-        const prompt = mode === 'custom'
-          ? `학생이 다음 구절/지식을 가져왔습니다: "${userQuote}" (출처: ${userSource}).
-소크라테스 멘토로서 이 문장의 전제와 이면을 파고드는 따뜻하고 날카로운 첫 번째 "왜 그럴까?" 질문을 3문장 이내로 작성해 JSON({quote, source, firstQuestion})으로 답해줘.`
-          : mode === 'dilemma'
-          ? `${userQuote ? `다음 딜레마로 토론을 시작해줘: "${userQuote}".` : '청소년의 사고력을 자극하는 흥미로운 윤리/미래/과학 딜레마 1개를 출제해줘.'}
-JSON({quote, source, firstQuestion}) 형식으로, firstQuestion은 3문장 이내의 소크라테스식 첫 질문으로 작성해줘.`
-          : `분야: [${topic}]. 실제 명저의 인상 깊은 한 구절 또는 흥미로운 지식 한 조각을 선정하고, 학생과 "왜 그럴까?"를 토론할 첫 번째 소크라테스 질문을 3문장 이내로 만들어 JSON({quote, source, firstQuestion})으로 답해줘.`;
-
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: { quote: { type: 'STRING' }, source: { type: 'STRING' }, firstQuestion: { type: 'STRING' } },
-              required: ['quote', 'source', 'firstQuestion']
-            }
-          }
-        };
-        const res = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
-
-        const newSession = {
-          id: 'ts_' + Date.now(),
-          topic,
-          source: parsed.source || userSource || topic,
-          quote: userQuote || parsed.quote,
-          depth: 1,
-          updatedAt: Date.now(),
-          messages: [{ role: 'model', text: parsed.firstQuestion }]
-        };
-        if (!thinkingData.sessions) thinkingData.sessions = [];
-        thinkingData.sessions.unshift(newSession);
-        activeSessionId = newSession.id;
-        await persistThinking();
-        showToast('사고력 토론이 시작되었습니다!', 'success');
-      } catch {
-        showToast('AI 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.', 'error');
-      }
-    };
-
-    window.sendThinkingChip = function (text) {
-      document.getElementById('thinking-input').value = text;
-      window.sendThinkingMessage({ preventDefault: () => {} });
-    };
-
-    window.sendThinkingMessage = async function (event) {
-      event.preventDefault();
-      const inputEl = document.getElementById('thinking-input');
-      const text = inputEl.value.trim();
-      const session = (thinkingData.sessions || []).find(s => s.id === activeSessionId);
-      if (!text || !session) return;
-
-      inputEl.value = '';
-      session.messages.push({ role: 'user', text });
-      session.depth = Math.min(4, Math.max(session.depth || 1, Math.ceil(session.messages.length / 2)));
-      renderThinkingTab();
-
-      const btn = document.getElementById('btn-send-thinking');
-      btn.disabled = true; btn.textContent = '...';
-
-      try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const sysPrompt = `당신은 청소년의 사고력을 키우는 따뜻한 소크라테스 멘토입니다.
-현재 토론 발제문: "${session.quote}" (출처: ${session.source}, 분야: ${session.topic}).
-학생의 미래 관심사: ${futureData.core || '탐색 중'} × ${futureData.fusion || '융합'}.
-규칙:
-1) 절대 정답을 일방적으로 강의하거나 길게 설교하지 마세요.
-2) 3~5문장 내외의 명쾌하고 따뜻한 대화체로 답하세요.
-3) 구성: (1) 학생 답변에서 날카로운 사고의 씨앗을 구체적으로 인정 → (2) 사고를 확장하는 짧은 반례·비유·타 분야 연결고리 1가지 제시 → (3) 스스로 더 깊게 생각하게 만드는 딱 1개의 핵심 '왜?' 또는 '만약에?' 질문으로 마무리.`;
-
-        const contents = session.messages.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
-        const res = await fetchWithRetry(apiUrl, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: sysPrompt }] } })
-        });
-        const reply = res.candidates[0].content.parts[0].text;
-        session.messages.push({ role: 'model', text: reply });
-        session.updatedAt = Date.now();
-        await persistThinking();
-      } catch {
-        showToast('AI 응답 중 오류가 발생했습니다. 다시 시도해 주세요.', 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = '전송';
-      }
-    };
-
-    window.openInsightGenerator = async function () {
-      const session = (thinkingData.sessions || []).find(s => s.id === activeSessionId);
-      if (!session) return;
-      const modal = document.getElementById('insight-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-      document.getElementById('insight-loading').classList.remove('hidden');
-      document.getElementById('insight-form-wrap').classList.add('hidden');
-
-      try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const transcript = session.messages.map(m => `${m.role === 'user' ? '학생' : '멘토'}: ${m.text}`).join('\n');
-        const prompt = `다음 소크라테스 토론을 분석해 JSON({conclusion, aiReport, keywords})으로 정리해줘.
-발제문: "${session.quote}"
-대화:\n${transcript}
-- conclusion: 학생이 스스로 도달한 핵심 통찰 1~2문장 요약
-- aiReport: 논리적 깊이·관점 확장·창의적 연결에 대한 따뜻한 사고력 리포트 2문장
-- keywords: 추천 꼬리 독서/탐구 키워드 3개 (쉼표 구분 문자열)`;
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: { conclusion: { type: 'STRING' }, aiReport: { type: 'STRING' }, keywords: { type: 'STRING' } },
-              required: ['conclusion', 'aiReport', 'keywords']
-            }
-          }
-        };
-        const res = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
-        document.getElementById('insight-ai-report').textContent = parsed.aiReport;
-        document.getElementById('insight-final-conclusion').value = parsed.conclusion;
-        document.getElementById('insight-keywords').value = parsed.keywords;
-      } catch {
-        document.getElementById('insight-ai-report').textContent = '토론을 통해 스스로 생각한 핵심 결론을 아래에 직접 정리해 보세요!';
-        document.getElementById('insight-final-conclusion').value = '';
-        document.getElementById('insight-keywords').value = session.topic || '';
-      } finally {
-        document.getElementById('insight-loading').classList.add('hidden');
-        document.getElementById('insight-form-wrap').classList.remove('hidden');
-      }
     };
 
     window.closeInsightModal = () => { const m = document.getElementById('insight-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
@@ -3294,16 +3664,6 @@ JSON({quote, source, firstQuestion}) 형식으로, firstQuestion은 3문장 이�
       showToast(res.usedFallback ? '⚡ 내장 스마트 멘토가 나만의 미래 융합 리포트를 완성했습니다!' : '✨ 나만의 미래 융합 시너지 리포트가 완성되었습니다!', 'success');
 
       btn.disabled = false; txt.textContent = '✨ Gemini AI 미래 융합 시너지 멘토 분석 받기';
-    };
-        const res = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        futureData.mentorReport = JSON.parse(res.candidates[0].content.parts[0].text);
-        await persistFuture();
-        showToast('✨ 나만의 미래 융합 시너지 리포트가 완성되었습니다!', 'success');
-      } catch {
-        showToast('AI 멘토 분석 중 오류가 발생했습니다.', 'error');
-      } finally {
-        btn.disabled = false; txt.textContent = '✨ Gemini AI 미래 융합 시너지 멘토 분석 받기';
-      }
     };
 
     window.addFutureProjectToPlanner = async (idx) => {
