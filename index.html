@@ -36,7 +36,7 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- ==================== AUTH SCREEN ==================== -->
+  <!-- ==================== AUTH SCREEN (ADMIN-APPROVED ONLY) ==================== -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-violet-50">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-indigo-100/70 border border-slate-200/80 p-6 sm:p-8 space-y-6 fade-in">
       <div class="text-center space-y-2">
@@ -50,42 +50,40 @@
         </p>
       </div>
 
-      <!-- Auth Mode Toggle -->
+      <!-- Auth Mode Toggle: Student Login vs Teacher/Admin Login -->
       <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
-        <button type="button" onclick="window.setAuthMode('login')" id="auth-tab-login" class="py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition">로그인</button>
-        <button type="button" onclick="window.setAuthMode('signup')" id="auth-tab-signup" class="py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition">학생 회원가입</button>
+        <button type="button" onclick="window.setAuthMode('student')" id="auth-tab-student" class="py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition">학생 로그인</button>
+        <button type="button" onclick="window.setAuthMode('admin')" id="auth-tab-admin" class="py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition">👩‍🏫 관리자(선생님)</button>
+      </div>
+
+      <!-- First-time Admin Setup Notice (shown only when admin password has never been set) -->
+      <div id="admin-first-setup-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 space-y-1">
+        <p class="font-extrabold text-amber-950">🔐 최초 관리자(선생님) 계정 설정</p>
+        <p class="leading-relaxed">아직 관리자 비밀번호가 설정되지 않았습니다. 아래에 사용하실 관리자 아이디와 비밀번호를 입력하면 즉시 관리자 계정이 생성됩니다.</p>
+      </div>
+
+      <!-- Student Login Notice -->
+      <div id="student-only-notice" class="rounded-2xl bg-indigo-50/70 border border-indigo-100 px-3.5 py-2.5 text-xs text-indigo-900 flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        <span>선생님(관리자)이 등록·승인한 학생 계정만 로그인할 수 있습니다.</span>
       </div>
 
       <!-- Auth Form -->
       <form id="auth-form" onsubmit="window.handleAuthSubmit(event)" class="space-y-3.5">
         <div id="auth-error-msg" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-700"></div>
-        <div id="auth-signup-fields" class="hidden grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">학생 이름 (닉네임)</label>
-            <input type="text" id="auth-name" placeholder="예: 김민준" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">학년</label>
-            <select id="auth-grade" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold outline-none focus:bg-white focus:border-indigo-500">
-              <option value="중1">중1</option><option value="중2">중2</option><option value="중3">중3</option>
-              <option value="고1" selected>고1</option><option value="고2">고2</option><option value="고3">고3</option>
-              <option value="기타">기타</option>
-            </select>
-          </div>
+        <div>
+          <label id="auth-id-label" class="block text-xs font-bold text-slate-700 mb-1">학생 아이디</label>
+          <input type="text" id="auth-id" required placeholder="선생님께 발급받은 아이디 입력" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">학생 아이디 (영문·숫자·한글 가능)</label>
-          <input type="text" id="auth-id" required placeholder="예: minjun2026 또는 민준" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (4자 이상)</label>
+          <label id="auth-pw-label" class="block text-xs font-bold text-slate-700 mb-1">비밀번호</label>
           <div class="relative">
-            <input type="password" id="auth-pw" required minlength="4" placeholder="4자 이상 입력" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 pr-11 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+            <input type="password" id="auth-pw" required minlength="4" placeholder="비밀번호 입력" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 pr-11 text-sm outline-none focus:bg-white focus:border-indigo-500" />
             <button type="button" onclick="window.togglePasswordVisibility('auth-pw', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-indigo-600">보기</button>
           </div>
         </div>
         <div id="auth-pw-confirm-wrap" class="hidden">
-          <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호 확인</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">관리자 비밀번호 확인</label>
           <div class="relative">
             <input type="password" id="auth-pw-confirm" minlength="4" placeholder="비밀번호를 한 번 더 입력" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 pr-11 text-sm outline-none focus:bg-white focus:border-indigo-500" />
             <button type="button" onclick="window.togglePasswordVisibility('auth-pw-confirm', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-indigo-600">보기</button>
@@ -95,24 +93,192 @@
           로그인하고 시작하기
         </button>
       </form>
+      <p class="text-[11px] text-center text-slate-400">계정 발급 및 비밀번호 초기화는 담당 선생님께 문의해 주세요.</p>
+    </div>
+  </div>
 
-      <div class="relative flex items-center py-1">
-        <div class="flex-grow border-t border-slate-200"></div>
-        <span class="shrink mx-3 text-xs font-semibold text-slate-400">또는</span>
-        <div class="flex-grow border-t border-slate-200"></div>
+  <!-- ==================== TEACHER / ADMIN PORTAL ==================== -->
+  <div id="admin-shell" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold tracking-tight text-base">메타스튜디오 관리자 센터</span>
+            <span class="hidden sm:block text-[11px] text-indigo-300 font-semibold">학생 계정 발급 · 실시간 학습 및 토론 기록 열람</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.loadAdminStudents()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 새로고침
+          </button>
+          <button onclick="window.openAdminPwModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            🔐 관리자 비밀번호 변경
+          </button>
+          <button onclick="window.handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white transition">
+            로그아웃
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">등록된 전체 학생</span>
+          <p id="admin-kpi-students" class="text-2xl font-extrabold text-slate-900 mt-1">0명</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm">
+          <span class="text-xs font-bold text-indigo-600">누적 오답 · 내 말 요약</span>
+          <p id="admin-kpi-mistakes" class="text-2xl font-extrabold text-indigo-700 mt-1">0건</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-violet-200 p-4 shadow-sm">
+          <span class="text-xs font-bold text-violet-600">누적 사고력 토론 · 통찰</span>
+          <p id="admin-kpi-debates" class="text-2xl font-extrabold text-violet-700 mt-1">0회</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+          <span class="text-xs font-bold text-emerald-600">누적 집중 학습 시간</span>
+          <p id="admin-kpi-focus" class="text-2xl font-extrabold text-emerald-700 mt-1">0분</p>
+        </div>
       </div>
 
-      <!-- Demo Account Button -->
-      <button type="button" onclick="window.startDemoMode()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-bold shadow-md shadow-emerald-100 transition flex items-center justify-center gap-2">
-        <i data-lucide="sparkles" class="w-4 h-4"></i>
-        <span>체험 계정으로 바로 시작하기 (풍부한 샘플 포함)</span>
-      </button>
-      <p class="text-[11px] text-center text-slate-400">체험 계정에는 오답·성적·공부계획·미래탐구 샘플 데이터가 자동 로드됩니다.</p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Create New Student Account -->
+        <div class="lg:col-span-4">
+          <form id="admin-create-student-form" onsubmit="window.handleAdminCreateStudent(event)" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3.5 sticky top-20">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i> 새 학생 계정 등록
+              </h2>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">관리자 전용</span>
+            </div>
+            <p class="text-xs text-slate-500">여기서 발급한 아이디와 비밀번호로만 학생이 로그인할 수 있습니다.</p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">학생 이름</label>
+                <input type="text" id="adm-stu-name" required placeholder="예: 김민준" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">학년 / 반</label>
+                <input type="text" id="adm-stu-grade" value="고1" placeholder="예: 고1 / 중3" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold outline-none focus:bg-white focus:border-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">로그인 아이디 (영문·숫자·한글 가능)</label>
+              <input type="text" id="adm-stu-id" required placeholder="예: minjun01" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">초기 비밀번호 (4자 이상)</label>
+              <input type="text" id="adm-stu-pw" required minlength="4" placeholder="예: 1234" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono outline-none focus:bg-white focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">선생님 관리 메모 (선택)</label>
+              <input type="text" id="adm-stu-memo" placeholder="예: 화목반 · 수학/영어 집중" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500" />
+            </div>
+            <button type="submit" id="btn-adm-create" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition">
+              + 학생 계정 발급하기
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Registered Student List & Inspection -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-slate-900">📋 학생 목록 및 학습 기록 열람</h2>
+              <input type="text" id="adm-search" oninput="window.renderAdminStudentList()" placeholder="이름·아이디·학년·메모 검색..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500 sm:w-64" />
+            </div>
+            <div id="admin-student-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin Change Password Modal -->
+  <div id="admin-pw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">🔐 관리자 계정 비밀번호 변경</h3>
+        <button onclick="document.getElementById('admin-pw-modal').classList.add('hidden');document.getElementById('admin-pw-modal').classList.remove('flex');" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">새 관리자 아이디 (비워두면 유지)</label>
+          <input type="text" id="adm-new-id" placeholder="예: admin" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">새 관리자 비밀번호 (4자 이상)</label>
+          <input type="password" id="adm-new-pw" placeholder="새 비밀번호 입력" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+      </div>
+      <button type="button" onclick="window.saveAdminPasswordChange()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">변경 저장하기</button>
+    </div>
+  </div>
+
+  <!-- Admin Edit Student / Reset Password Modal -->
+  <div id="admin-edit-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">✏️ 학생 정보 수정 · 비밀번호 재설정</h3>
+        <button onclick="window.closeAdminEditModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="edit-stu-id" />
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
+            <input type="text" id="edit-stu-name" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">학년 / 반</label>
+            <input type="text" id="edit-stu-grade" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">새 비밀번호 재설정 (변경 시에만 입력)</label>
+          <input type="text" id="edit-stu-pw" placeholder="비워두면 기존 비밀번호 유지" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">관리 메모</label>
+          <input type="text" id="edit-stu-memo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-700 mb-1">💌 학생 홈 화면에 띄울 선생님 코멘트 (선택)</label>
+          <textarea id="edit-stu-feedback" rows="2" placeholder="학생이 로그인했을 때 홈 상단에 표시되는 응원/피드백 메시지" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="edit-stu-active" class="w-4 h-4 accent-indigo-600" />
+          로그인 허용 (체크 해제 시 학생 로그인 일시 정지)
+        </label>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="window.deleteStudentFromAdmin()" class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">계정 삭제</button>
+        <button type="button" onclick="window.saveAdminStudentEdit()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">변경사항 저장</button>
+      </div>
     </div>
   </div>
 
   <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col pb-20 md:pb-0">
+    <!-- Admin Student Record Inspection Banner (Visible only when teacher inspects a student's studio) -->
+    <div id="admin-inspect-banner" class="hidden bg-amber-400 text-slate-950 px-4 py-2.5 shadow-sm z-40">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+          <span>👩‍🏫 선생님 열람 모드:</span>
+          <span id="admin-inspect-student-label" class="underline">학생 기록 확인 중</span>
+          <span class="hidden md:inline text-xs font-semibold opacity-80">(오답 노트 · 공부 계획 · 사고력 토론 대화 · 미래 탐구 · 성적을 모든 탭에서 그대로 확인하실 수 있습니다)</span>
+        </div>
+        <button onclick="window.exitStudentInspection()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0">
+          ← 관리자 학생 목록으로 돌아가기
+        </button>
+      </div>
+    </div>
+
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
@@ -152,11 +318,14 @@
 
         <!-- Student Profile & Logout -->
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="window.openAiSettingsModal()" id="ai-status-badge" title="AI 연결 상태 및 API 키 설정" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold transition">✨ AI 연결됨</button>
+          <button onclick="window.exitStudentInspection()" id="btn-back-to-admin" class="hidden px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+            👩‍🏫 관리자 목록
+          </button>
+          <button onclick="window.openAiSettingsModal()" id="ai-status-badge" title="AI 연결 상태 및 API 키 설정" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold transition">✨ AI 연결됨 (서버)</button>
           <button onclick="window.openAiSettingsModal()" title="AI 설정" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-indigo-600 transition">
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
-          <span id="storage-status-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">💾 기기 자동저장</span>
+          <span id="storage-status-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">☁️ 서버 실시간 저장</span>
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100">
             <div class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center" id="header-avatar">학</div>
             <span id="header-student-name" class="text-xs font-bold text-indigo-900 max-w-[90px] truncate">학생</span>
@@ -175,6 +344,14 @@
       <!-- TAB 1: 홈 (메타인지 대시보드)                                        -->
       <!-- ================================================================== -->
       <section id="tab-dashboard" class="tab-section fade-in space-y-6">
+        <!-- Teacher Feedback Banner (shown when teacher leaves a comment for the student) -->
+        <div id="teacher-feedback-banner" class="hidden bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-base">💌</div>
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-extrabold text-indigo-100">담당 선생님의 코칭 메시지</span>
+            <p id="teacher-feedback-text" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+          </div>
+        </div>
         <!-- Top 2 Banners: D-Day + Future Vision -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div onclick="window.openDdayModal()" class="lg:col-span-5 cursor-pointer bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-105 text-white rounded-3xl p-5 shadow-md transition flex items-center justify-between gap-3">
@@ -1214,14 +1391,10 @@
     </div>
   </div>
 
-  <!-- ==================== APPLICATION SCRIPT (FIREBASE + GEMINI + STATE) ==================== -->
+  <!-- ==================== APPLICATION SCRIPT (CLOUDFLARE DB + GEMINI + STATE) ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     // =========================================================================
-    // 1. CONSTANTS, STATE & BACKGROUND FIREBASE INIT
+    // 1. CONSTANTS & STATE
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'metastudio-default';
     const LS_USERS_KEY = `metastudio_users_${appId}`;
@@ -1287,9 +1460,16 @@
     }
 
     // App State
-    let db = null, auth = null, isCloudReady = false;
-    let authMode = 'login';
+    let isCloudReady = true;
+    let authMode = 'student'; // 'student' | 'admin'
+    let serverAdminInitialized = true;
+    let authToken = '';
+    let isAdminLoggedIn = false;
+    let isInspectingStudent = false;
+    let adminStudentCache = [];
+
     let studentProfile = null;
+    let teacherFeedbackMsg = '';
     let currentTab = 'dashboard';
     let currentMistakeSubTab = 'register';
     let currentPlannerSubTab = 'daily';
@@ -1321,106 +1501,54 @@
     let causeChartInstance = null;
     let gradeChartInstance = null;
 
-    function updateStorageBadge() {
+    const LS_TOKEN_KEY = `metastudio_auth_token_${appId}`;
+
+    function getSavedToken() {
+      try { return localStorage.getItem(LS_TOKEN_KEY) || ''; } catch { return ''; }
+    }
+
+    function setSavedToken(tok) {
+      authToken = tok || '';
+      try {
+        if (tok) localStorage.setItem(LS_TOKEN_KEY, tok);
+        else localStorage.removeItem(LS_TOKEN_KEY);
+      } catch {}
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const tok = authToken || getSavedToken();
+      if (tok) headers['Authorization'] = `Bearer ${tok}`;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok && data.ok !== false, status: res.status, data };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateTimeKR(ts) {
+      if (!ts) return '기록 없음';
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateStorageBadge(syncText = '☁️ 서버 실시간 저장') {
       const badge = document.getElementById('storage-status-badge');
       if (!badge) return;
-      if (isCloudReady) {
-        badge.textContent = '☁️ 클라우드 연동';
-        badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold';
-      } else {
-        badge.textContent = '💾 기기 자동저장';
-        badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold';
-      }
-    }
-
-    async function initBackgroundFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          isCloudReady = false;
-          updateStorageBadge();
-          return;
-        }
-        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        if (!cfg || !cfg.apiKey) {
-          isCloudReady = false;
-          updateStorageBadge();
-          return;
-        }
-        const app = initializeApp(cfg);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        isCloudReady = true;
-      } catch {
-        isCloudReady = false;
-      }
-      updateStorageBadge();
+      badge.textContent = syncText;
+      badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold';
     }
 
     // =========================================================================
-    // 2. DUAL-STORAGE STUDENT AUTH & DEMO SAMPLE DATA
+    // 2. ADMIN-APPROVED STUDENT AUTH & TEACHER ADMIN PORTAL
     // =========================================================================
-    async function hashPassword(pw) {
-      try {
-        if (window.crypto?.subtle) {
-          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`ms_salt_${pw}`));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch { /* fallback below */ }
-      let h = 2166136261;
-      const str = `ms_salt_${pw}`;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return 'fb_' + (h >>> 0).toString(16);
-    }
-
-    function normalizeUserId(raw) {
-      return raw.trim().toLowerCase().replace(/\s+/g, '_');
-    }
-
-    function getLocalUsers() {
-      try { return JSON.parse(localStorage.getItem(LS_USERS_KEY) || '{}'); }
-      catch { return {}; }
-    }
-
-    function saveLocalUsers(users) {
-      try { localStorage.setItem(LS_USERS_KEY, JSON.stringify(users)); } catch {}
-    }
-
-    async function fetchUserRecord(uid) {
-      const localUsers = getLocalUsers();
-      if (localUsers[uid]) return localUsers[uid];
-      if (isCloudReady && db) {
-        try {
-          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', uid));
-          if (snap.exists()) {
-            const rec = snap.data();
-            localUsers[uid] = rec;
-            saveLocalUsers(localUsers);
-            return rec;
-          }
-        } catch { /* ignore */ }
-      }
-      return null;
-    }
-
-    async function saveUserRecord(uid, record) {
-      const localUsers = getLocalUsers();
-      localUsers[uid] = record;
-      saveLocalUsers(localUsers);
-      if (isCloudReady && db) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', uid), record);
-        } catch { /* fallback to local already saved */ }
-      }
-    }
-
     function showAuthError(msg) {
       const el = document.getElementById('auth-error-msg');
       if (!el) return;
@@ -1430,21 +1558,33 @@
     }
 
     window.setAuthMode = function (mode) {
-      authMode = mode;
+      authMode = mode === 'admin' ? 'admin' : 'student';
       showAuthError('');
-      const isSignup = mode === 'signup';
-      document.getElementById('auth-tab-login').className = !isSignup
+      const isAdmin = authMode === 'admin';
+
+      document.getElementById('auth-tab-student').className = !isAdmin
         ? 'py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition';
-      document.getElementById('auth-tab-signup').className = isSignup
-        ? 'py-2 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-xs transition'
+      document.getElementById('auth-tab-admin').className = isAdmin
+        ? 'py-2 rounded-xl text-sm font-bold bg-white text-violet-700 shadow-xs transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition';
 
-      document.getElementById('auth-signup-fields').classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-pw-confirm-wrap').classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-name').required = isSignup;
-      document.getElementById('auth-pw-confirm').required = isSignup;
-      document.getElementById('auth-submit-btn').textContent = isSignup ? '학생 가입하고 시작하기' : '로그인하고 시작하기';
+      const needsFirstSetup = isAdmin && !serverAdminInitialized;
+      document.getElementById('admin-first-setup-banner').classList.toggle('hidden', !needsFirstSetup);
+      document.getElementById('student-only-notice').classList.toggle('hidden', isAdmin);
+      document.getElementById('auth-pw-confirm-wrap').classList.toggle('hidden', !needsFirstSetup);
+      document.getElementById('auth-pw-confirm').required = needsFirstSetup;
+
+      document.getElementById('auth-id-label').textContent = isAdmin ? '관리자(선생님) 아이디' : '학생 아이디';
+      document.getElementById('auth-id').placeholder = isAdmin ? '예: admin (원하시는 관리자 아이디)' : '선생님께 발급받은 아이디 입력';
+      if (needsFirstSetup && !document.getElementById('auth-id').value) {
+        document.getElementById('auth-id').value = 'admin';
+      }
+      document.getElementById('auth-submit-btn').textContent = needsFirstSetup
+        ? '🔐 관리자 계정 생성 및 시작하기'
+        : isAdmin
+        ? '👩‍🏫 관리자 센터 로그인'
+        : '로그인하고 시작하기';
     };
 
     window.togglePasswordVisibility = function (inputId, btn) {
@@ -1460,41 +1600,328 @@
       showAuthError('');
       const rawId = document.getElementById('auth-id').value.trim();
       const pw = document.getElementById('auth-pw').value;
-      const uid = normalizeUserId(rawId);
 
-      if (uid.length < 2) { showAuthError('아이디는 2자 이상 입력해 주세요.'); return; }
+      if (rawId.length < 2) { showAuthError('아이디는 2자 이상 입력해 주세요.'); return; }
       if (pw.length < 4) { showAuthError('비밀번호는 4자 이상 입력해 주세요.'); return; }
 
       const submitBtn = document.getElementById('auth-submit-btn');
       submitBtn.disabled = true;
 
       try {
-        const pwHash = await hashPassword(pw);
-        const existing = await fetchUserRecord(uid);
+        if (authMode === 'admin') {
+          if (!serverAdminInitialized) {
+            const pwConfirm = document.getElementById('auth-pw-confirm').value;
+            if (pw !== pwConfirm) {
+              showAuthError('비밀번호 확인이 일치하지 않습니다.');
+              return;
+            }
+            const res = await apiFetch('/api/admin/setup', {
+              method: 'POST',
+              body: JSON.stringify({ adminId: rawId, password: pw })
+            });
+            if (!res.ok) {
+              showAuthError(res.data?.error || '관리자 초기 설정에 실패했습니다.');
+              return;
+            }
+            serverAdminInitialized = true;
+            setSavedToken(res.data.token);
+            await enterAdminPortal();
+            showToast('🎉 관리자(선생님) 계정이 생성되었습니다! 이제 학생 계정을 발급해 보세요.', 'success');
+            return;
+          }
 
-        if (authMode === 'signup') {
-          const name = document.getElementById('auth-name').value.trim();
-          const grade = document.getElementById('auth-grade').value;
-          const pwConfirm = document.getElementById('auth-pw-confirm').value;
-          if (!name) { showAuthError('학생 이름(닉네임)을 입력해 주세요.'); return; }
-          if (pw !== pwConfirm) { showAuthError('비밀번호 확인이 일치하지 않습니다.'); return; }
-          if (existing) { showAuthError('이미 사용 중인 아이디입니다. 로그인하거나 다른 아이디를 입력해 주세요.'); return; }
-
-          const newRec = { id: uid, displayId: rawId, name, grade, pwHash, createdAt: Date.now() };
-          await saveUserRecord(uid, newRec);
-          await completeLogin({ id: uid, name, grade });
-          showToast(`환영합니다, ${name}님! 나만의 메타스튜디오가 준비되었습니다.`, 'success');
-        } else {
-          if (!existing) { showAuthError('등록되지 않은 아이디입니다. 먼저 [학생 회원가입]을 진행하거나 체험 계정으로 시작해 보세요.'); return; }
-          if (existing.pwHash !== pwHash) { showAuthError('비밀번호가 일치하지 않습니다. 다시 확인해 주세요.'); return; }
-          await completeLogin({ id: existing.id, name: existing.name, grade: existing.grade || '' });
-          showToast(`다시 오신 걸 환영해요, ${existing.name}님!`, 'success');
+          const res = await apiFetch('/api/admin/login', {
+            method: 'POST',
+            body: JSON.stringify({ adminId: rawId, password: pw })
+          });
+          if (!res.ok) {
+            if (res.data?.needsSetup) {
+              serverAdminInitialized = false;
+              window.setAuthMode('admin');
+            }
+            showAuthError(res.data?.error || '관리자 로그인에 실패했습니다.');
+            return;
+          }
+          setSavedToken(res.data.token);
+          await enterAdminPortal();
+          showToast('👩‍🏫 관리자 센터에 로그인되었습니다.', 'success');
+          return;
         }
+
+        // Student Login (also supports admin credentials smoothly)
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ id: rawId, password: pw })
+        });
+
+        if (!res.ok) {
+          showAuthError(res.data?.error || '로그인에 실패했습니다. 선생님께 발급받은 아이디와 비밀번호를 확인해 주세요.');
+          return;
+        }
+
+        setSavedToken(res.data.token);
+        if (res.data.isAdmin) {
+          await enterAdminPortal();
+          showToast('👩‍🏫 관리자 계정으로 로그인되었습니다.', 'success');
+          return;
+        }
+
+        isAdminLoggedIn = false;
+        isInspectingStudent = false;
+        await completeLogin(res.data.student, res.data.records);
+        showToast(`환영합니다, ${res.data.student.name}님!`, 'success');
       } catch {
-        showAuthError('처리 중 일시적인 오류가 발생했습니다. 다시 시도해 주세요.');
+        showAuthError('서버 연결 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       } finally {
         submitBtn.disabled = false;
       }
+    };
+
+    // --- ADMIN PORTAL LOGIC ---
+    async function enterAdminPortal() {
+      isAdminLoggedIn = true;
+      isInspectingStudent = false;
+      studentProfile = null;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('admin-shell').classList.remove('hidden');
+      document.getElementById('admin-inspect-banner').classList.add('hidden');
+      document.getElementById('btn-back-to-admin').classList.add('hidden');
+      lucide.createIcons();
+      await window.loadAdminStudents();
+    }
+
+    window.loadAdminStudents = async function () {
+      const res = await apiFetch('/api/admin/students');
+      if (!res.ok) {
+        showToast(res.data?.error || '학생 목록을 불러오지 못했습니다.', 'error');
+        return;
+      }
+      adminStudentCache = res.data.students || [];
+
+      let totalMistakes = 0, totalDebates = 0, totalFocus = 0;
+      adminStudentCache.forEach(s => {
+        totalMistakes += s.summary?.mistakesCount || 0;
+        totalDebates += s.summary?.debatesCount || 0;
+        totalFocus += s.summary?.totalFocusMinutes || 0;
+      });
+
+      document.getElementById('admin-kpi-students').textContent = `${adminStudentCache.length}명`;
+      document.getElementById('admin-kpi-mistakes').textContent = `${totalMistakes}건`;
+      document.getElementById('admin-kpi-debates').textContent = `${totalDebates}회`;
+      document.getElementById('admin-kpi-focus').textContent = `${totalFocus}분`;
+
+      window.renderAdminStudentList();
+    };
+
+    window.renderAdminStudentList = function () {
+      const listEl = document.getElementById('admin-student-list');
+      if (!listEl) return;
+      const kw = (document.getElementById('adm-search')?.value || '').trim().toLowerCase();
+
+      const filtered = adminStudentCache.filter(s => {
+        if (!kw) return true;
+        return `${s.name} ${s.displayId} ${s.id} ${s.grade} ${s.memo}`.toLowerCase().includes(kw);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-12 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs sm:text-sm text-slate-400">
+            ${adminStudentCache.length === 0 ? '아직 등록된 학생이 없습니다. 왼쪽에서 첫 학생 계정을 발급해 주세요!' : '검색 조건에 맞는 학생이 없습니다.'}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => {
+        const sum = s.summary || {};
+        const taskStr = sum.totalTasks ? `${sum.doneTasks}/${sum.totalTasks} 완료` : '계획 0';
+        const statusBadge = s.active
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">활성</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-extrabold">일시정지</span>`;
+
+        return `
+          <div class="rounded-2xl border border-slate-200 hover:border-indigo-300 bg-white p-4 shadow-xs transition space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-extrabold text-slate-900">${escapeHtml(s.name)}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${escapeHtml(s.grade)}</span>
+                  <span class="text-xs font-mono font-bold text-slate-500">ID: ${escapeHtml(s.displayId || s.id)}</span>
+                  ${statusBadge}
+                </div>
+                ${s.memo ? `<p class="text-xs text-slate-500">📌 ${escapeHtml(s.memo)}</p>` : ''}
+                ${s.teacherFeedback ? `<p class="text-xs text-indigo-600 font-semibold">💌 코멘트: ${escapeHtml(s.teacherFeedback)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="window.inspectStudentRecords('${escapeHtml(s.id)}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">
+                  📖 작성 기록 열람하기
+                </button>
+                <button onclick="window.openAdminEditModal('${escapeHtml(s.id)}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  설정/비번
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-100 text-xs">
+              <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+                <span class="text-[10px] text-slate-400 block">오답 / 내말요약</span>
+                <strong class="text-slate-800">${sum.mistakesCount || 0}건 (${sum.summarizedCount || 0}요약)</strong>
+              </div>
+              <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+                <span class="text-[10px] text-slate-400 block">사고력 토론 / 통찰</span>
+                <strong class="text-violet-700">${sum.debatesCount || 0}회 / ${sum.insightsCount || 0}장</strong>
+              </div>
+              <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+                <span class="text-[10px] text-slate-400 block">공부 계획 / 집중</span>
+                <strong class="text-emerald-700">${taskStr} · ${sum.totalFocusMinutes || 0}분</strong>
+              </div>
+              <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+                <span class="text-[10px] text-slate-400 block">호기심 / 탐구노트</span>
+                <strong class="text-amber-700">${sum.curiositiesCount || 0}건 / ${sum.researchCount || 0}건</strong>
+              </div>
+              <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-50 px-2.5 py-1.5">
+                <span class="text-[10px] text-slate-400 block">최근 활동</span>
+                <strong class="text-slate-600 text-[11px]">${formatDateTimeKR(s.updatedAt || s.lastLoginAt)}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.handleAdminCreateStudent = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById('adm-stu-name').value.trim();
+      const grade = document.getElementById('adm-stu-grade').value.trim() || '고1';
+      const id = document.getElementById('adm-stu-id').value.trim();
+      const password = document.getElementById('adm-stu-pw').value.trim();
+      const memo = document.getElementById('adm-stu-memo').value.trim();
+
+      const btn = document.getElementById('btn-adm-create');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/students', {
+          method: 'POST',
+          body: JSON.stringify({ id, name, grade, password, memo })
+        });
+        if (!res.ok) {
+          showToast(res.data?.error || '학생 계정 생성 실패', 'error');
+          return;
+        }
+        document.getElementById('admin-create-student-form').reset();
+        document.getElementById('adm-stu-grade').value = grade;
+        showToast(`✅ [${name}] 학생 계정이 발급되었습니다! (ID: ${id})`, 'success');
+        await window.loadAdminStudents();
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.openAdminEditModal = function (studentId) {
+      const s = adminStudentCache.find(x => x.id === studentId);
+      if (!s) return;
+      document.getElementById('edit-stu-id').value = s.id;
+      document.getElementById('edit-stu-name').value = s.name;
+      document.getElementById('edit-stu-grade').value = s.grade;
+      document.getElementById('edit-stu-pw').value = '';
+      document.getElementById('edit-stu-memo').value = s.memo || '';
+      document.getElementById('edit-stu-feedback').value = s.teacherFeedback || '';
+      document.getElementById('edit-stu-active').checked = Boolean(s.active);
+      const m = document.getElementById('admin-edit-student-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+
+    window.closeAdminEditModal = function () {
+      const m = document.getElementById('admin-edit-student-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    window.saveAdminStudentEdit = async function () {
+      const id = document.getElementById('edit-stu-id').value;
+      const name = document.getElementById('edit-stu-name').value.trim();
+      const grade = document.getElementById('edit-stu-grade').value.trim();
+      const password = document.getElementById('edit-stu-pw').value.trim();
+      const memo = document.getElementById('edit-stu-memo').value.trim();
+      const teacherFeedback = document.getElementById('edit-stu-feedback').value.trim();
+      const active = document.getElementById('edit-stu-active').checked;
+
+      const res = await apiFetch(`/api/admin/students/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name, grade, password: password || undefined, memo, teacherFeedback, active })
+      });
+      if (!res.ok) {
+        showToast(res.data?.error || '학생 정보 수정 실패', 'error');
+        return;
+      }
+      window.closeAdminEditModal();
+      showToast('학생 정보 및 선생님 코멘트가 저장되었습니다!', 'success');
+      await window.loadAdminStudents();
+    };
+
+    window.deleteStudentFromAdmin = async function () {
+      const id = document.getElementById('edit-stu-id').value;
+      const s = adminStudentCache.find(x => x.id === id);
+      if (!s) return;
+      if (!window.confirm(`정말 [${s.name} (${s.displayId})] 학생 계정과 저장된 기록을 삭제하시겠습니까?`)) return;
+      const res = await apiFetch(`/api/admin/students/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        showToast(res.data?.error || '삭제 실패', 'error');
+        return;
+      }
+      window.closeAdminEditModal();
+      showToast('학생 계정이 삭제되었습니다.', 'info');
+      await window.loadAdminStudents();
+    };
+
+    window.inspectStudentRecords = async function (studentId) {
+      const res = await apiFetch(`/api/admin/students/${encodeURIComponent(studentId)}`);
+      if (!res.ok) {
+        showToast(res.data?.error || '학생 기록을 불러오지 못했습니다.', 'error');
+        return;
+      }
+      isInspectingStudent = true;
+      document.getElementById('admin-shell').classList.add('hidden');
+      document.getElementById('admin-inspect-banner').classList.remove('hidden');
+      document.getElementById('btn-back-to-admin').classList.remove('hidden');
+      document.getElementById('admin-inspect-student-label').textContent =
+        `${res.data.student.name} (${res.data.student.grade} · ID: ${res.data.student.displayId}) 학생의 스튜디오`;
+
+      await completeLogin(res.data.student, res.data.records);
+      showToast(`📖 [${res.data.student.name}] 학생의 작성 기록을 열람합니다.`, 'info');
+    };
+
+    window.exitStudentInspection = async function () {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      isInspectingStudent = false;
+      await enterAdminPortal();
+    };
+
+    window.openAdminPwModal = function () {
+      document.getElementById('adm-new-id').value = '';
+      document.getElementById('adm-new-pw').value = '';
+      const m = document.getElementById('admin-pw-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+
+    window.saveAdminPasswordChange = async function () {
+      const newAdminId = document.getElementById('adm-new-id').value.trim();
+      const newPassword = document.getElementById('adm-new-pw').value;
+      if (newPassword.length < 4) {
+        showToast('새 비밀번호는 4자 이상 입력해 주세요.', 'error');
+        return;
+      }
+      const res = await apiFetch('/api/admin/password', {
+        method: 'POST',
+        body: JSON.stringify({ newAdminId, newPassword })
+      });
+      if (!res.ok) {
+        showToast(res.data?.error || '비밀번호 변경 실패', 'error');
+        return;
+      }
+      document.getElementById('admin-pw-modal').classList.add('hidden');
+      document.getElementById('admin-pw-modal').classList.remove('flex');
+      showToast('🔐 관리자 계정 정보가 안전하게 변경되었습니다!', 'success');
     };
 
     function buildSampleData() {
@@ -1507,128 +1934,43 @@
           myReason: '계산이 빨리 풀려서 x>0 범위 조건을 마지막에 확인하지 않고 음수 근까지 포함해 버렸다.',
           mySummary: '극값을 찾을 때는 f\'(x)=0인 점 좌우에서 부호가 실제로 바뀌는지와 정의역 범위를 꼭 확인해야 한다.',
           status: 1, image: '', createdAt: Date.now() - 86400000 * 3
-        },
-        {
-          id: 'sm_2', subject: '영어', subType: '빈칸 추론 (역접 연결어)', cause: '추론 오류',
-          diagnosis: '지문 앞부분의 일반 통념에 현혹되어 However 뒤의 필자 주장을 놓침',
-          prescription: 'However/Yet 뒤 문장을 한글로 1줄 재진술한 뒤 선지 대조하기',
-          myReason: '익숙한 단어가 들어간 2번 선지에 바로 손이 갔다.',
-          mySummary: '빈칸 앞뒤의 역접 신호를 만나면 앞의 통념과 정반대 방향의 핵심어를 찾아야 함정에 안 빠진다.',
-          status: 2, image: '', createdAt: Date.now() - 86400000 * 2
-        },
-        {
-          id: 'sm_3', subject: '과학', subType: '생명과학 효소 활성 그래프 해석', cause: '문제 오독',
-          diagnosis: '가로축이 온도가 아닌 pH임을 놓치고 활성 저하 원인을 오판함',
-          prescription: '그래프 문제를 만나면 가로축·세로축 이름부터 소리 내어 읽기',
-          myReason: '', mySummary: '',
-          status: 0, image: '', createdAt: Date.now() - 86400000
         }
       ];
-
       const sampleGrades = [
-        { id: 'sg_1', exam: '3월 학력평가', subject: '수학', score: 82, maxScore: 100, date: getFutureDateStr(-45) },
-        { id: 'sg_2', exam: '3월 학력평가', subject: '영어', score: 86, maxScore: 100, date: getFutureDateStr(-45) },
-        { id: 'sg_3', exam: '1학기 중간고사', subject: '수학', score: 91, maxScore: 100, date: getFutureDateStr(-14) },
-        { id: 'sg_4', exam: '1학기 중간고사', subject: '영어', score: 94, maxScore: 100, date: getFutureDateStr(-14) },
-        { id: 'sg_5', exam: '1학기 중간고사', subject: '과학', score: 89, maxScore: 100, date: getFutureDateStr(-14) }
+        { id: 'sg_1', exam: '3월 학력평가', subject: '수학', score: 86, maxScore: 100, date: getFutureDateStr(-30) }
       ];
-
       const samplePlanner = getDefaultPlanner();
-      samplePlanner.dday = { name: '1학기 기말고사', date: getFutureDateStr(24) };
       samplePlanner.daily[today] = {
-        focusMinutes: 45,
+        focusMinutes: 30,
         condition: '🔥최고',
-        reflection: '과학 그래프 오답을 내 말로 정리하고 나니 축 단위를 먼저 보는 습관이 잡혔다.',
-        tasks: [
-          { id: 'st_1', subject: '수학', slot: '오전', text: '삼차함수 극값 오답 2문제 백지 복습', mins: 30, done: true },
-          { id: 'st_2', subject: '영어', slot: '오후', text: '빈칸 추론 기출 3지문 역접 구조 분석', mins: 35, done: false },
-          { id: 'st_3', subject: '미래탐구', slot: '저녁', text: '생명과학 × 스토리텔링 융합 아이디어 10분 기록', mins: 20, done: false }
-        ]
+        reflection: '오답을 내 말로 설명하니 훨씬 명확해졌다.',
+        tasks: [{ id: 'st_1', subject: '수학', slot: '오전', text: '삼차함수 극값 오답 백지 복습', mins: 30, done: true }]
       };
-      samplePlanner.annual.quarters.Q1.items = [
-        { id: 'sq_1', text: '오답 노트 내 말로 요약률 80% 달성', done: true },
-        { id: 'sq_2', text: '관심 분야 책 2권 읽고 사고력 토론하기', done: false }
-      ];
-
-      const sampleFuture = {
-        core: '생명과학',
-        fusion: '스토리텔링·디자인',
-        synergy: 'AI에게 복잡한 논문·데이터 요약을 맡기고, 나는 청소년과 대중이 쉽게 공감하는 생명과학 시각 콘텐츠와 질문을 설계한다.',
-        mentorReport: null,
-        curiosities: [
-          {
-            id: 'sc_1', tag: '뇌과학·학습',
-            question: '왜 단순 암기보다 친구에게 내 말로 설명할 때 뇌에 기억이 훨씬 오래 남을까?',
-            hypothesis: '말로 꺼내는 과정에서 뇌가 빈틈을 스스로 감지해 신경 연결을 다시 정리하기 때문 아닐까?',
-            status: '탐구 중', aiExtension: ''
-          }
-        ],
-        researchNotes: [
-          {
-            id: 'sr_1', title: '다큐멘터리 <뇌의 비밀> 시청 후기',
-            connection: '생물 시간의 시냅스 가소성 개념이 영어 지문의 메타인지 전략과 정확히 연결되었다.',
-            aiUse: 'AI에게 시냅스 가소성을 초등학생도 이해할 비유 3가지로 설명해 달라고 요청해 비교해 봄.'
-          }
-        ]
-      };
-
-      const sampleThinking = {
-        sessions: [
-          {
-            id: 'sts_1',
-            topic: 'AI·미래기술',
-            source: 'AI 시대의 미래 역량',
-            quote: '기계가 정답을 1초 만에 내놓는 시대, 인간의 경쟁력은 더 나은 질문을 설계하는 힘이다.',
-            depth: 2,
-            updatedAt: Date.now() - 3600000,
-            messages: [
-              { role: 'model', text: 'AI가 어떤 문제든 1초 만에 답을 내놓는 시대에, 우리가 여전히 스스로 깊이 고민하고 질문을 던져야 하는 결정적 이유는 무엇일까요?' },
-              { role: 'user', text: '질문을 제대로 못 하면 AI가 엉뚱한 답을 주고, 그 답이 맞는지 틀린지도 판단할 수 없기 때문이에요.' },
-              { role: 'model', text: '정답의 진위를 판별하는 기준이 결국 질문하는 사람의 머릿속에 있다는 통찰이 아주 날카로워요! 그렇다면 좋은 질문을 만드는 힘은 타고나는 걸까요, 아니면 매일의 공부와 호기심 습관으로 기를 수 있는 걸까요?' }
-            ]
-          }
-        ],
-        insights: [
-          {
-            id: 'sti_1', topic: 'AI·미래기술',
-            quote: '기계가 정답을 1초 만에 내놓는 시대, 인간의 경쟁력은 더 나은 질문을 설계하는 힘이다.',
-            conclusion: 'AI의 답변을 검증하고 새로운 문제를 정의하려면 내가 먼저 기초 전문성과 메타인지 질문력을 갖춰야 한다.',
-            aiReport: '도구에 종속되지 않고 주도권을 쥐는 핵심 역량을 스스로의 언어로 명쾌하게 도출했습니다.',
-            keywords: '질문 설계력, 메타인지, 휴먼-AI 협업',
-            createdAt: Date.now() - 3000000
-          }
-        ]
-      };
-
+      const sampleFuture = getDefaultFuture();
+      const sampleThinking = getDefaultThinking();
       return { sampleMistakes, sampleGrades, samplePlanner, sampleFuture, sampleThinking };
     }
 
-    window.startDemoMode = async function () {
-      const demoProfile = { id: 'demo_student', name: '체험학생', grade: '고1', isDemo: true };
-      const existing = loadLocalStudentData(demoProfile.id);
-      if (!existing || (!existing.mistakes?.length && !existing.grades?.length)) {
-        const { sampleMistakes, sampleGrades, samplePlanner, sampleFuture, sampleThinking } = buildSampleData();
-        saveLocalStudentData(demoProfile.id, {
-          mistakes: sampleMistakes, grades: sampleGrades, planner: samplePlanner,
-          futureData: sampleFuture, thinkingData: sampleThinking, updatedAt: Date.now()
-        });
-      }
-      await completeLogin(demoProfile);
-      showToast('✨ 체험 계정으로 입장했습니다! 모든 기능을 자유롭게 테스트해 보세요.', 'success');
-    };
-
-    window.handleLogout = function () {
+    window.handleLogout = async function () {
       if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+      setSavedToken('');
       studentProfile = null;
+      isAdminLoggedIn = false;
+      isInspectingStudent = false;
       try { localStorage.removeItem(LS_SESSION_KEY); } catch {}
       document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('admin-shell').classList.add('hidden');
+      document.getElementById('admin-inspect-banner').classList.add('hidden');
+      document.getElementById('btn-back-to-admin').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('auth-form').reset();
+      window.setAuthMode('student');
       showToast('안전하게 로그아웃되었습니다.', 'info');
     };
 
     // =========================================================================
-    // 3. DUAL-STORAGE DATA LOAD & PERSISTENCE
+    // 3. SERVER-FIRST STUDENT DATA LOAD & REAL-TIME CLOUD PERSISTENCE
     // =========================================================================
     function loadLocalStudentData(uid) {
       try {
@@ -1641,22 +1983,24 @@
       try { localStorage.setItem(LS_DATA_PREFIX + uid, JSON.stringify(data)); } catch {}
     }
 
-    async function completeLogin(profile) {
+    async function completeLogin(profile, initialServerRecords = undefined) {
       studentProfile = profile;
-      try { localStorage.setItem(LS_SESSION_KEY, JSON.stringify(profile)); } catch {}
+      let data = initialServerRecords;
 
-      let data = loadLocalStudentData(profile.id);
-      if (isCloudReady && db) {
-        try {
-          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_records', profile.id));
-          if (snap.exists()) {
-            const cloudData = snap.data();
-            if (!data || (cloudData.updatedAt || 0) > (data.updatedAt || 0)) {
-              data = cloudData;
-              saveLocalStudentData(profile.id, data);
-            }
-          }
-        } catch { /* fallback to local */ }
+      if (data === undefined) {
+        const query = isInspectingStudent ? `?studentId=${encodeURIComponent(profile.id)}` : '';
+        const res = await apiFetch(`/api/student/records${query}`);
+        if (res.ok && res.data?.records) {
+          data = res.data.records;
+        }
+      }
+
+      const localBackup = loadLocalStudentData(profile.id);
+      if (!data && localBackup && !isInspectingStudent) {
+        data = localBackup;
+      }
+      if (data) {
+        saveLocalStudentData(profile.id, data);
       }
 
       mistakes = Array.isArray(data?.mistakes) ? data.mistakes : [];
@@ -1664,28 +2008,50 @@
       planner = data?.planner ? { ...getDefaultPlanner(), ...data.planner } : getDefaultPlanner();
       futureData = data?.futureData ? { ...getDefaultFuture(), ...data.futureData } : getDefaultFuture();
       thinkingData = data?.thinkingData ? { ...getDefaultThinking(), ...data.thinkingData } : getDefaultThinking();
+      teacherFeedbackMsg = data?.teacherFeedback || '';
       activeSessionId = thinkingData.sessions?.[0]?.id || null;
 
       document.getElementById('header-student-name').textContent = profile.grade ? `${profile.name} (${profile.grade})` : profile.name;
       document.getElementById('header-avatar').textContent = (profile.name || '학').charAt(0);
       document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
-      updateStorageBadge();
+      updateStorageBadge(isInspectingStudent ? '👩‍🏫 선생님 열람 중' : '☁️ 서버 실시간 저장');
       updateAiStatusBadge();
       window.switchTab('dashboard');
+
+      // If local data existed before first server sync, push it once to server so teacher can see it
+      if (!initialServerRecords && localBackup && !isInspectingStudent) {
+        await persistAllStudentData();
+      }
     }
 
     async function persistAllStudentData() {
       if (!studentProfile) return;
-      const payload = { mistakes, grades, planner, futureData, thinkingData, updatedAt: Date.now() };
+      const payload = {
+        mistakes,
+        grades,
+        planner,
+        futureData,
+        thinkingData,
+        teacherFeedback: teacherFeedbackMsg,
+        updatedAt: Date.now()
+      };
       saveLocalStudentData(studentProfile.id, payload);
-      if (isCloudReady && db) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_records', studentProfile.id), payload);
-        } catch { /* local saved safely */ }
-      }
       refreshActiveView();
+
+      try {
+        updateStorageBadge('⏳ 서버 저장 중...');
+        const query = isInspectingStudent ? `?studentId=${encodeURIComponent(studentProfile.id)}` : '';
+        const res = await apiFetch(`/api/student/records${query}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        updateStorageBadge(res.ok ? (isInspectingStudent ? '👩‍🏫 선생님 수정 저장됨' : '☁️ 서버 실시간 저장됨') : '⚠️ 기기 임시저장');
+      } catch {
+        updateStorageBadge('⚠️ 기기 임시저장');
+      }
     }
 
     const persistPlanner = () => persistAllStudentData();
@@ -1707,7 +2073,7 @@
     // 4. UNIFIED AI SAFE CALLER, JSON EXTRACTOR & SMART FALLBACK ENGINE
     // =========================================================================
     const LS_AI_SETTINGS_KEY = `metastudio_ai_settings_${appId}`;
-    const AI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    const AI_FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
     const SERVER_PROXY_ENDPOINT = '/api/gemini';
     let lastAiUsedFallback = false;
 
@@ -3990,18 +4356,30 @@ ${futureContext}
     updateAiStatusBadge();
     lucide.createIcons();
 
-    // Initialize background cloud & auto-restore previous session
+    // Check Cloudflare server auth status & auto-restore active session
     (async function bootstrap() {
-      await initBackgroundFirebase();
+      authToken = getSavedToken();
       try {
-        const savedSession = localStorage.getItem(LS_SESSION_KEY);
-        if (savedSession) {
-          const prof = JSON.parse(savedSession);
-          if (prof && prof.id) {
-            await completeLogin(prof);
+        const res = await apiFetch('/api/auth/status');
+        if (res.ok) {
+          serverAdminInitialized = Boolean(res.data.adminInitialized);
+          const sess = res.data.session;
+          if (sess?.role === 'admin') {
+            await enterAdminPortal();
+            return;
+          }
+          if (sess?.role === 'student') {
+            await completeLogin(sess);
+            return;
+          }
+          // If no admin account exists yet, automatically switch to Admin first-time setup tab
+          if (!serverAdminInitialized) {
+            window.setAuthMode('admin');
+            return;
           }
         }
       } catch { /* stay on login screen */ }
+      window.setAuthMode('student');
     })();
   </script>
 </body>
