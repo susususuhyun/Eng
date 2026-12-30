@@ -2139,8 +2139,68 @@
       if (status === 404) return '서버 프록시(/api/gemini) 또는 모델 경로 확인 필요';
       if (status === 429) return '요청 한도 초과';
       if (status >= 500) return 'AI 서버 일시 지연';
-      if (errMsg && errMsg.includes('AbortError')) return '응답 시간 초과(20초)';
+      if (errMsg && errMsg.includes('AbortError')) return '응답 시간 초과(45초)';
       return '네트워크 또는 응답 형식 오류';
+    }
+
+    function extractCandidateText(json) {
+      const parts = json?.candidates?.[0]?.content?.parts;
+      if (!Array.isArray(parts) || parts.length === 0) return '';
+      const nonThought = parts
+        .filter(p => p && !p.thought && typeof p.text === 'string')
+        .map(p => p.text)
+        .join('');
+      if (nonThought.trim()) return nonThought;
+      return parts.map(p => (typeof p?.text === 'string' ? p.text : '')).join('');
+    }
+
+    async function callServerProxyGemini({ payload, expectJson }) {
+      let lastStatus = 0, lastErrMsg = '';
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        try {
+          const res = await fetch(SERVER_PROXY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payload }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (!res.ok) {
+            lastStatus = res.status;
+            // 503 MISSING_SERVER_API_KEY should not retry, but transient 429/502/503/504 should retry
+            const errJson = await res.json().catch(() => ({}));
+            if (errJson?.error?.status === 'MISSING_SERVER_API_KEY') {
+              break;
+            }
+            if (res.status === 429 || res.status >= 500) {
+              await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+              continue;
+            }
+            break;
+          }
+
+          const json = await res.json();
+          const rawText = extractCandidateText(json);
+          if (!rawText) throw new Error('Empty response');
+
+          if (expectJson) {
+            const parsed = extractSafeJSON(rawText);
+            if (!parsed) throw new Error('JSON parse failed');
+            return { ok: true, data: parsed };
+          }
+          return { ok: true, data: rawText };
+        } catch (err) {
+          clearTimeout(timer);
+          lastErrMsg = err?.name === 'AbortError' ? 'AbortError' : (err?.message || '');
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+          }
+        }
+      }
+      return { ok: false, status: lastStatus, errMsg: lastErrMsg };
     }
 
     async function callGeminiSafe({ payload, expectJson = false, fallbackFn }) {
@@ -2154,114 +2214,71 @@
       const apiKey = (cfg.apiKey || '').trim();
       let lastStatus = 0, lastErrMsg = '';
 
-      // 1) 개인 API 키가 비어 있으면 Cloudflare Pages 서버리스 프록시(/api/gemini)를 우선 호출
-      if (!apiKey) {
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 20000);
-          try {
-            const res = await fetch(SERVER_PROXY_ENDPOINT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ payload }),
-              signal: controller.signal
-            });
-            clearTimeout(timer);
+      // 1) 개인 API 키를 직접 입력한 경우 먼저 시도하되, 실패하면 서버 AI(/api/gemini)로 자동 전환!
+      if (apiKey) {
+        for (let mIdx = 0; mIdx < AI_FALLBACK_MODELS.length; mIdx++) {
+          const model = AI_FALLBACK_MODELS[mIdx];
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-            if (!res.ok) {
-              lastStatus = res.status;
-              if (res.status === 429 || (res.status >= 500 && res.status !== 503)) {
-                await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
-                continue;
-              }
-              break;
-            }
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            try {
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+              });
+              clearTimeout(timer);
 
-            const json = await res.json();
-            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawText) throw new Error('Empty response');
-
-            if (expectJson) {
-              const parsed = extractSafeJSON(rawText);
-              if (!parsed) throw new Error('JSON parse failed');
-              lastAiUsedFallback = false;
-              updateAiStatusBadge();
-              return { ok: true, usedFallback: false, reason: '', data: parsed };
-            } else {
-              lastAiUsedFallback = false;
-              updateAiStatusBadge();
-              return { ok: true, usedFallback: false, reason: '', data: rawText };
-            }
-          } catch (err) {
-            clearTimeout(timer);
-            lastErrMsg = err?.name === 'AbortError' ? 'AbortError' : (err?.message || '');
-            if (attempt === 0 && lastErrMsg !== 'AbortError') {
-              await new Promise(r => setTimeout(r, 500));
-            }
-          }
-        }
-
-        lastAiUsedFallback = true;
-        updateAiStatusBadge();
-        const reason = translateApiErrorReason(lastStatus, lastErrMsg);
-        return { ok: true, usedFallback: true, reason, data: fallbackFn() };
-      }
-
-      // 2) 개인 API 키를 직접 입력한 경우 브라우저에서 직접 Gemini API 호출
-      for (let mIdx = 0; mIdx < AI_FALLBACK_MODELS.length; mIdx++) {
-        const model = AI_FALLBACK_MODELS[mIdx];
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 20000);
-          try {
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-              signal: controller.signal
-            });
-            clearTimeout(timer);
-
-            if (!res.ok) {
-              lastStatus = res.status;
-              if (res.status === 400 || res.status === 401 || res.status === 403) {
-                mIdx = AI_FALLBACK_MODELS.length; // 키/권한 오류는 즉시 폴백
+              if (!res.ok) {
+                lastStatus = res.status;
+                if (res.status === 400 || res.status === 401 || res.status === 403) {
+                  mIdx = AI_FALLBACK_MODELS.length;
+                  break;
+                }
+                if (res.status === 404) break;
+                if (res.status === 429 || res.status >= 500) {
+                  await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+                  continue;
+                }
                 break;
               }
-              if (res.status === 404) break; // 다음 모델로 폴백
-              if (res.status === 429 || res.status >= 500) {
-                await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
-                continue;
+
+              const json = await res.json();
+              const rawText = extractCandidateText(json);
+              if (!rawText) throw new Error('Empty response');
+
+              if (expectJson) {
+                const parsed = extractSafeJSON(rawText);
+                if (!parsed) throw new Error('JSON parse failed');
+                lastAiUsedFallback = false;
+                updateAiStatusBadge();
+                return { ok: true, usedFallback: false, reason: '', data: parsed };
+              } else {
+                lastAiUsedFallback = false;
+                updateAiStatusBadge();
+                return { ok: true, usedFallback: false, reason: '', data: rawText };
               }
-              break;
-            }
-
-            const json = await res.json();
-            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawText) throw new Error('Empty response');
-
-            if (expectJson) {
-              const parsed = extractSafeJSON(rawText);
-              if (!parsed) throw new Error('JSON parse failed');
-              lastAiUsedFallback = false;
-              updateAiStatusBadge();
-              return { ok: true, usedFallback: false, reason: '', data: parsed };
-            } else {
-              lastAiUsedFallback = false;
-              updateAiStatusBadge();
-              return { ok: true, usedFallback: false, reason: '', data: rawText };
-            }
-          } catch (err) {
-            clearTimeout(timer);
-            lastErrMsg = err?.name === 'AbortError' ? 'AbortError' : (err?.message || '');
-            if (attempt === 0 && lastErrMsg !== 'AbortError') {
-              await new Promise(r => setTimeout(r, 500));
+            } catch (err) {
+              clearTimeout(timer);
+              lastErrMsg = err?.name === 'AbortError' ? 'AbortError' : (err?.message || '');
             }
           }
         }
       }
+
+      // 2) 기본 경로 (또는 개인키 실패 시 자동 세컨드 찬스): Cloudflare 서버 멀티모델 레이싱(/api/gemini) 호출
+      const serverRes = await callServerProxyGemini({ payload, expectJson });
+      if (serverRes.ok) {
+        lastAiUsedFallback = false;
+        updateAiStatusBadge();
+        return { ok: true, usedFallback: false, reason: '', data: serverRes.data };
+      }
+
+      lastStatus = serverRes.status || lastStatus;
+      lastErrMsg = serverRes.errMsg || lastErrMsg;
 
       // 어떤 이유로든 실패하면 무중단 자동 대체 분석 반환
       lastAiUsedFallback = true;

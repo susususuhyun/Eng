@@ -11,9 +11,9 @@ import { DurableObject } from 'cloudflare:workers';
 
 const DEFAULT_MODELS = [
   'gemini-3.1-flash-lite',
-  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite-preview',
   'gemini-3.5-flash-lite',
-  'gemini-flash-latest'
+  'gemini-flash-lite-latest'
 ];
 
 const CORS_HEADERS = {
@@ -669,8 +669,147 @@ export class MetaStudioDB extends DurableObject {
 }
 
 // ============================================================================
-// Gemini Proxy Handler (/api/gemini)
+// Gemini Proxy Handler (/api/gemini) — Staggered Hedged Multi-Model Racing
 // ============================================================================
+function adaptPayloadForModel(rawPayload, model) {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  // gemini-3.5-flash-lite can stall 30s+ when strict uppercase responseSchema is attached;
+  // stripping responseSchema while keeping responseMimeType: "application/json" returns in ~1.2s.
+  if (
+    (model.includes('3.5') || model === 'gemini-flash-lite-latest') &&
+    rawPayload.generationConfig?.responseSchema
+  ) {
+    const schemaProps = rawPayload.generationConfig.responseSchema.properties || {};
+    const keysHint = Object.keys(schemaProps).join(', ');
+    const cloned = structuredClone(rawPayload);
+    delete cloned.generationConfig.responseSchema;
+    if (keysHint && Array.isArray(cloned.contents) && cloned.contents.length > 0) {
+      const lastContent = cloned.contents[cloned.contents.length - 1];
+      if (Array.isArray(lastContent?.parts) && lastContent.parts[0]?.text) {
+        lastContent.parts[0].text += `\n\n[필수 JSON 키: ${keysHint}]`;
+      }
+    }
+    return cloned;
+  }
+  return rawPayload;
+}
+
+async function callSingleGeminiModel({ model, apiKey, payload, signal }) {
+  const upstreamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const adaptedPayload = adaptPayloadForModel(payload, model);
+
+  const res = await fetch(upstreamUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(adaptedPayload),
+    signal
+  });
+
+  const text = await res.text();
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    err.body = text;
+    throw err;
+  }
+
+  // Verify response actually contains candidate parts before declaring victory
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    const err = new Error('Invalid upstream JSON');
+    err.status = 502;
+    err.body = text;
+    throw err;
+  }
+
+  const parts = parsed?.candidates?.[0]?.content?.parts;
+  const hasText = Array.isArray(parts) && parts.some((p) => typeof p?.text === 'string' && p.text.trim().length > 0);
+  if (!hasText) {
+    const err = new Error('Empty candidate text');
+    err.status = 502;
+    err.body = text;
+    throw err;
+  }
+
+  return { model, text };
+}
+
+async function runHedgedGeminiRace(models, apiKey, payload) {
+  const controllers = models.map(() => new AbortController());
+  const timers = [];
+  let settled = false;
+
+  const cleanup = () => {
+    settled = true;
+    for (const t of timers) clearTimeout(t);
+    for (const c of controllers) {
+      try { c.abort(); } catch {}
+    }
+  };
+
+  return new Promise((resolve, reject) => {
+    let pending = models.length;
+    let lastErr = null;
+    let nextToLaunch = 0;
+
+    const launchNext = () => {
+      if (settled || nextToLaunch >= models.length) return;
+      const idx = nextToLaunch++;
+      const model = models[idx];
+      const ctrl = controllers[idx];
+
+      // Per-attempt hard timeout (12s)
+      const hardTimer = setTimeout(() => {
+        try { ctrl.abort(); } catch {}
+      }, 12000);
+      timers.push(hardTimer);
+
+      callSingleGeminiModel({ model, apiKey, payload, signal: ctrl.signal })
+        .then((winner) => {
+          if (settled) return;
+          cleanup();
+          resolve(winner);
+        })
+        .catch((err) => {
+          if (settled) return;
+          lastErr = err;
+          pending -= 1;
+
+          // Auth/permission error on valid key: stop immediately
+          if (err?.status === 401 || err?.status === 403) {
+            cleanup();
+            reject(err);
+            return;
+          }
+
+          // Immediately trigger backup model when primary errors out (e.g. 503/429)
+          if (nextToLaunch < models.length) {
+            launchNext();
+          } else if (pending <= 0) {
+            cleanup();
+            reject(lastErr || new Error('All models failed'));
+          }
+        });
+    };
+
+    // Launch primary model immediately (0ms)
+    launchNext();
+
+    // Staggered hedge timers: if primary hasn't answered in 2.2s, launch backup #2 in parallel;
+    // if still no answer by 4.4s, launch backup #3 in parallel.
+    for (let i = 1; i < models.length; i++) {
+      const hedgeTimer = setTimeout(() => {
+        if (!settled && nextToLaunch <= i) {
+          launchNext();
+        }
+      }, i * 2200);
+      timers.push(hedgeTimer);
+    }
+  });
+}
+
 async function handleGeminiApi(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -724,54 +863,32 @@ async function handleGeminiApi(request, env) {
     ? [requestedModel, ...DEFAULT_MODELS.filter((m) => m !== requestedModel)]
     : DEFAULT_MODELS;
 
-  let lastStatus = 502;
-  let lastErrorBody = null;
-
-  for (const model of modelsToTry) {
-    const upstreamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 14000);
-
+  let lastErr = null;
+  for (let wave = 0; wave < 2; wave++) {
     try {
-      const upstreamRes = await fetch(upstreamUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal
+      const winner = await runHedgedGeminiRace(modelsToTry, apiKey, payload);
+      return new Response(winner.text, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'X-Gemini-Model': winner.model,
+          ...CORS_HEADERS
+        }
       });
-      clearTimeout(timeoutId);
-
-      const text = await upstreamRes.text();
-      if (upstreamRes.ok) {
-        return new Response(text, {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'X-Gemini-Model': model,
-            ...CORS_HEADERS
-          }
-        });
-      }
-
-      lastStatus = upstreamRes.status;
-      lastErrorBody = text;
-
-      if (upstreamRes.status === 401 || upstreamRes.status === 403) {
-        break;
-      }
     } catch (err) {
-      clearTimeout(timeoutId);
-      lastStatus = 504;
-      lastErrorBody = JSON.stringify({
-        error: { message: err?.name === 'AbortError' ? `Upstream model ${model} timed out` : err?.message || 'Upstream fetch failed' }
-      });
+      lastErr = err;
+      if (err?.status === 401 || err?.status === 403) break;
+      if (wave === 0) {
+        await new Promise((r) => setTimeout(r, 450));
+      }
     }
   }
 
+  const status = lastErr?.status || 502;
   return new Response(
-    lastErrorBody || JSON.stringify({ error: { code: lastStatus, message: 'Gemini upstream call failed' } }),
+    lastErr?.body || JSON.stringify({ error: { code: status, message: lastErr?.message || 'Gemini upstream call failed' } }),
     {
-      status: lastStatus,
+      status,
       headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
     }
   );
