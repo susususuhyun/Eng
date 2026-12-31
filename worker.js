@@ -133,7 +133,33 @@ export class MetaStudioDB extends DurableObject {
         user_id TEXT NOT NULL,
         expires_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS ai_telemetry (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ts INTEGER NOT NULL,
+        edge_colo TEXT NOT NULL,
+        status INTEGER NOT NULL,
+        model TEXT NOT NULL,
+        ms INTEGER NOT NULL,
+        err_msg TEXT NOT NULL DEFAULT ''
+      );
     `);
+  }
+
+  recordTelemetry(edgeColo, status, model, ms, errMsg = '') {
+    try {
+      this.sql.exec(
+        'INSERT INTO ai_telemetry (ts, edge_colo, status, model, ms, err_msg) VALUES (?, ?, ?, ?, ?, ?)',
+        Date.now(),
+        String(edgeColo || 'UNKNOWN'),
+        Number(status || 0),
+        String(model || ''),
+        Number(ms || 0),
+        String(errMsg || '').slice(0, 240)
+      );
+      this.sql.exec(
+        'DELETE FROM ai_telemetry WHERE id NOT IN (SELECT id FROM ai_telemetry ORDER BY id DESC LIMIT 20)'
+      );
+    } catch {}
   }
 
   getConfig(key) {
@@ -204,6 +230,10 @@ export class MetaStudioDB extends DurableObject {
 
     if (method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (path === '/api/gemini') {
+      return handleGeminiApi(request, this.env, this);
     }
 
     try {
@@ -810,21 +840,51 @@ async function runHedgedGeminiRace(models, apiKey, payload) {
   });
 }
 
-async function handleGeminiApi(request, env) {
+async function handleGeminiApi(request, env, dbInstance = null) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  const edgeColo = request.headers.get('X-Edge-Colo') || request.cf?.colo || 'UNKNOWN';
   const apiKey = (env.GEMINI_API_KEY || '').trim();
 
   if (request.method === 'GET') {
+    const url = new URL(request.url);
+    let relayTrace = null;
+    if (url.searchParams.get('trace') === '1') {
+      try {
+        const tr = await fetch('https://www.cloudflare.com/cdn-cgi/trace');
+        const txt = await tr.text();
+        relayTrace = Object.fromEntries(
+          txt
+            .trim()
+            .split('\n')
+            .map((line) => line.split('='))
+            .filter((kv) => kv.length === 2)
+        );
+      } catch {}
+    }
+
+    let recentCalls = [];
+    if (dbInstance?.sql) {
+      try {
+        recentCalls = dbInstance.sql
+          .exec('SELECT id, ts, edge_colo, status, model, ms, err_msg FROM ai_telemetry ORDER BY id DESC LIMIT 15')
+          .toArray();
+      } catch {}
+    }
+
     return jsonResponse(
       {
         ok: Boolean(apiKey),
         configured: Boolean(apiKey),
+        edgeColo,
+        relayColo: relayTrace?.colo || undefined,
+        relayLoc: relayTrace?.loc || undefined,
         models: DEFAULT_MODELS,
+        recentCalls,
         message: apiKey
-          ? 'Cloudflare Worker GEMINI_API_KEY is configured.'
+          ? 'Cloudflare Worker GEMINI_API_KEY is configured (US Relay active).'
           : 'GEMINI_API_KEY secret/variable is missing in Cloudflare Worker settings.'
       },
       apiKey ? 200 : 503
@@ -836,6 +896,7 @@ async function handleGeminiApi(request, env) {
   }
 
   if (!apiKey) {
+    if (dbInstance) dbInstance.recordTelemetry(edgeColo, 503, 'NONE', 0, 'MISSING_SERVER_API_KEY');
     return jsonResponse(
       {
         error: {
@@ -863,15 +924,19 @@ async function handleGeminiApi(request, env) {
     ? [requestedModel, ...DEFAULT_MODELS.filter((m) => m !== requestedModel)]
     : DEFAULT_MODELS;
 
+  const t0 = Date.now();
   let lastErr = null;
   for (let wave = 0; wave < 2; wave++) {
     try {
       const winner = await runHedgedGeminiRace(modelsToTry, apiKey, payload);
+      const elapsed = Date.now() - t0;
+      if (dbInstance) dbInstance.recordTelemetry(edgeColo, 200, winner.model, elapsed, '');
       return new Response(winner.text, {
         status: 200,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
           'X-Gemini-Model': winner.model,
+          'X-Edge-Colo': edgeColo,
           ...CORS_HEADERS
         }
       });
@@ -884,9 +949,19 @@ async function handleGeminiApi(request, env) {
     }
   }
 
+  const elapsed = Date.now() - t0;
   const status = lastErr?.status || 502;
+  let upstreamMsg = lastErr?.message || 'Gemini upstream call failed';
+  if (lastErr?.body) {
+    try {
+      const parsedErr = JSON.parse(lastErr.body);
+      if (parsedErr?.error?.message) upstreamMsg = parsedErr.error.message;
+    } catch {}
+  }
+  if (dbInstance) dbInstance.recordTelemetry(edgeColo, status, 'FAILED', elapsed, upstreamMsg);
+
   return new Response(
-    lastErr?.body || JSON.stringify({ error: { code: status, message: lastErr?.message || 'Gemini upstream call failed' } }),
+    lastErr?.body || JSON.stringify({ error: { code: status, message: upstreamMsg } }),
     {
       status,
       headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
@@ -901,21 +976,36 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === '/api/gemini') {
-      return handleGeminiApi(request, env);
-    }
-
+    // Route ALL /api/* (including /api/gemini!) through the US-resident Durable Object
+    // so Korean ISP traffic landing on Cloudflare HKG (Hong Kong) never hits Google's HKG geo-block.
     if (url.pathname.startsWith('/api/')) {
       if (!env.STUDIO_DB) {
+        if (url.pathname === '/api/gemini') {
+          return handleGeminiApi(request, env, null);
+        }
         return jsonResponse({ ok: false, error: 'STUDIO_DB Durable Object binding is not configured.' }, 500);
       }
+      const headers = new Headers(request.headers);
+      headers.set('X-Edge-Colo', request.cf?.colo || 'UNKNOWN');
+      const forwardedReq = new Request(request, { headers });
       const id = env.STUDIO_DB.idFromName('global-metastudio-db');
-      const stub = env.STUDIO_DB.get(id);
-      return stub.fetch(request);
+      const stub = env.STUDIO_DB.get(id, { locationHint: 'wnam' });
+      return stub.fetch(forwardedReq);
     }
 
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetRes = await env.ASSETS.fetch(request);
+      const ct = assetRes.headers.get('Content-Type') || '';
+      if (url.pathname === '/' || url.pathname.endsWith('.html') || ct.includes('text/html')) {
+        const freshHeaders = new Headers(assetRes.headers);
+        freshHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers: freshHeaders
+        });
+      }
+      return assetRes;
     }
 
     return new Response('Static assets binding not configured.', { status: 404 });

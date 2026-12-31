@@ -2133,13 +2133,15 @@
 
     function translateApiErrorReason(status, errMsg) {
       const isGithubPages = typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
-      if (status === 404 && isGithubPages) return '현재 GitHub Pages 주소로 접속 중입니다 (Cloudflare 배포 주소로 접속하거나 ⚙️설정에서 개인 API 키를 입력해 주세요)';
-      if (status === 503) return 'Cloudflare 서버 설정에 GEMINI_API_KEY가 아직 저장되지 않았습니다';
-      if (status === 400 || status === 401 || status === 403) return 'API 키 권한 제한 또는 잘못된 키';
-      if (status === 404) return '서버 프록시(/api/gemini) 또는 모델 경로 확인 필요';
-      if (status === 429) return '요청 한도 초과';
-      if (status >= 500) return 'AI 서버 일시 지연';
+      if (status === 404 && isGithubPages) return '현재 GitHub Pages 주소로 접속 중입니다 (Cloudflare 배포 주소로 접속해 주세요)';
+      if (status === 503 && errMsg?.includes('MISSING_SERVER_API_KEY')) return 'Cloudflare 서버 설정에 GEMINI_API_KEY가 아직 저장되지 않았습니다';
+      if (errMsg && errMsg.includes('location is not supported')) return '지역 제한 우회 릴레이 재시도 필요';
+      if (status === 429) return '분당 무료 요청 한도 초과 (10~20초 후 다시 시도해 주세요)';
       if (errMsg && errMsg.includes('AbortError')) return '응답 시간 초과(45초)';
+      if (errMsg && errMsg.length > 0 && errMsg !== 'Empty response') return `HTTP ${status || 'ERR'}: ${errMsg.slice(0, 90)}`;
+      if (status === 400 || status === 401 || status === 403) return `API 키 또는 요청 제한 (HTTP ${status})`;
+      if (status === 404) return '서버 프록시(/api/gemini) 경로 확인 필요 (새로고침 해주세요)';
+      if (status >= 500) return `AI 서버 일시 혼잡 (HTTP ${status})`;
       return '네트워크 또는 응답 형식 오류';
     }
 
@@ -2170,10 +2172,13 @@
 
           if (!res.ok) {
             lastStatus = res.status;
-            // 503 MISSING_SERVER_API_KEY should not retry, but transient 429/502/503/504 should retry
             const errJson = await res.json().catch(() => ({}));
             if (errJson?.error?.status === 'MISSING_SERVER_API_KEY') {
+              lastErrMsg = 'MISSING_SERVER_API_KEY';
               break;
+            }
+            if (errJson?.error?.message) {
+              lastErrMsg = errJson.error.message;
             }
             if (res.status === 429 || res.status >= 500) {
               await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
@@ -2328,23 +2333,28 @@
       btn.disabled = true; btn.textContent = '테스트 중...';
       box.classList.remove('hidden');
       box.className = 'p-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
-      box.textContent = 'Gemini API 연결을 확인하고 있습니다...';
+      box.textContent = 'Gemini API 서버(미국 리전 릴레이) 연결을 확인하고 있습니다...';
 
       const prevCfg = loadAiSettings();
       saveAiSettingsLocal({ apiKey: key, preferOffline: false });
       const res = await callGeminiSafe({
-        payload: { contents: [{ parts: [{ text: '한 단어로 OK라고만 답해줘.' }] }] },
+        payload: { contents: [{ role: 'user', parts: [{ text: '한 단어로 OK라고만 답해줘.' }] }] },
         expectJson: false,
         fallbackFn: () => 'FALLBACK'
       });
-      saveAiSettingsLocal(prevCfg);
 
       if (!res.usedFallback) {
+        // 연결 성공 시 오프라인 모드가 켜져 있었더라도 자동으로 실시간 AI 모드로 활성화 저장!
+        saveAiSettingsLocal({ apiKey: key, preferOffline: false });
+        document.getElementById('ai-setting-offline').checked = false;
+        lastAiUsedFallback = false;
+        updateAiStatusBadge();
         box.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-700';
-        box.textContent = '✅ 연결 성공! 실시간 Gemini AI를 정상적으로 사용할 수 있습니다.';
+        box.textContent = '✅ 연결 성공! 실시간 Gemini AI가 정상 활성화되었습니다.';
       } else {
+        saveAiSettingsLocal(prevCfg);
         box.className = 'p-3 rounded-xl text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800';
-        box.textContent = `⚡ API 연결 불가 (${res.reason}). 저장하지 않아도 내장 스마트 대체 분석으로 모든 기능을 사용할 수 있습니다.`;
+        box.textContent = `⚡ API 연결 불가 (${res.reason}).`;
       }
       btn.disabled = false; btn.textContent = '연결 테스트';
     };
