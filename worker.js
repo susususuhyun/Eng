@@ -771,6 +771,13 @@ async function runHedgedGeminiRace(models, apiKey, payload) {
   const timers = [];
   let settled = false;
 
+  const hasImage = Array.isArray(payload?.contents) &&
+    payload.contents.some((c) => Array.isArray(c?.parts) && c.parts.some((p) => p?.inlineData));
+  const schemaPropCount = Object.keys(payload?.generationConfig?.responseSchema?.properties || {}).length;
+  const isHeavyPayload = hasImage || schemaPropCount >= 8;
+  const hedgeDelayMs = isHeavyPayload ? 5500 : 2200;
+  const hardTimeoutMs = isHeavyPayload ? 24000 : 12000;
+
   const cleanup = () => {
     settled = true;
     for (const t of timers) clearTimeout(t);
@@ -790,10 +797,9 @@ async function runHedgedGeminiRace(models, apiKey, payload) {
       const model = models[idx];
       const ctrl = controllers[idx];
 
-      // Per-attempt hard timeout (12s)
       const hardTimer = setTimeout(() => {
         try { ctrl.abort(); } catch {}
-      }, 12000);
+      }, hardTimeoutMs);
       timers.push(hardTimer);
 
       callSingleGeminiModel({ model, apiKey, payload, signal: ctrl.signal })
@@ -807,14 +813,12 @@ async function runHedgedGeminiRace(models, apiKey, payload) {
           lastErr = err;
           pending -= 1;
 
-          // Auth/permission error on valid key: stop immediately
           if (err?.status === 401 || err?.status === 403) {
             cleanup();
             reject(err);
             return;
           }
 
-          // Immediately trigger backup model when primary errors out (e.g. 503/429)
           if (nextToLaunch < models.length) {
             launchNext();
           } else if (pending <= 0) {
@@ -824,17 +828,14 @@ async function runHedgedGeminiRace(models, apiKey, payload) {
         });
     };
 
-    // Launch primary model immediately (0ms)
     launchNext();
 
-    // Staggered hedge timers: if primary hasn't answered in 2.2s, launch backup #2 in parallel;
-    // if still no answer by 4.4s, launch backup #3 in parallel.
     for (let i = 1; i < models.length; i++) {
       const hedgeTimer = setTimeout(() => {
         if (!settled && nextToLaunch <= i) {
           launchNext();
         }
-      }, i * 2200);
+      }, i * hedgeDelayMs);
       timers.push(hedgeTimer);
     }
   });

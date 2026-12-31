@@ -502,12 +502,12 @@
         <!-- MISTAKE SUB-TAB 1: REGISTER -->
         <div id="mistake-sub-register" class="mistake-sub-section">
         <form id="mistake-form" onsubmit="window.saveMistake(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Step 1: Photo Upload -->
+          <!-- Step 1: Photo Upload + Optional Problem Context -->
           <div class="lg:col-span-5 space-y-4">
             <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">STEP 1</span>
-                <span class="text-xs text-slate-400">자동 압축 저장 (최대 1000px)</span>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">STEP 1 · 문제 사진 & 오답 정보</span>
+                <span class="text-xs text-slate-400">고해상도 압축 (1400px)</span>
               </div>
 
               <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer">
@@ -516,7 +516,7 @@
                     <i data-lucide="camera" class="w-6 h-6"></i>
                   </div>
                   <p class="text-sm font-bold text-slate-700">오답 사진을 드래그하거나 선택하세요</p>
-                  <p class="text-xs text-slate-400">카메라 촬영 · 갤러리 이미지 지원</p>
+                  <p class="text-xs text-slate-400">문제 전체와 내 풀이 흔적이 보이게 찍으면 분석이 훨씬 정밀해집니다</p>
                 </div>
                 <img id="preview-img" class="hidden w-full max-h-64 object-contain rounded-xl mx-auto" alt="오답 미리보기" />
                 <button type="button" id="btn-clear-img" onclick="window.clearUploadedImage(event)" class="hidden absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-rose-600 transition">
@@ -535,18 +535,43 @@
                 </label>
               </div>
 
-              <button type="button" id="btn-ai-analyze" onclick="window.analyzeMistakeWithAI()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+              <!-- Optional Context Inputs for Pinpoint Diagnosis -->
+              <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-700">🎯 정밀 분석용 보충 메모 (선택 · 입력 시 정확도 2배↑)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-rose-600 mb-1">내가 고른 오답 / 내 답</label>
+                    <input type="text" id="m-my-choice" placeholder="예: ②번 / x = -2" class="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3 py-2 text-xs font-semibold outline-none focus:bg-white focus:border-rose-400" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-emerald-700 mb-1">실제 정답 (알고 있다면)</label>
+                    <input type="text" id="m-correct-answer" placeholder="예: ④번 / x = 4" class="w-full rounded-xl border border-emerald-200 bg-emerald-50/30 px-3 py-2 text-xs font-semibold outline-none focus:bg-white focus:border-emerald-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">문제 지문/수식 직접 입력 또는 막혔던 부분 (사진 없을 때도 가능)</label>
+                  <textarea id="m-problem-context" rows="3" placeholder="사진 없이 문제 문장·수식을 붙여넣거나, 사진 속 문제에서 특히 헷갈렸던 선지(예: 2번과 4번 중 고민함, 해석이 안 된 문장)를 적어주세요." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
+                </div>
+              </div>
+
+              <button type="button" id="btn-ai-analyze" onclick="window.analyzeMistakeWithAI()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span id="ai-analyze-text">Gemini AI 자동 약점 분석</span>
+                <span id="ai-analyze-text">✨ Gemini AI 1:1 심층 오답 클리닉 실행</span>
               </button>
             </div>
           </div>
 
           <!-- Step 2 & Step 3 -->
           <div class="lg:col-span-7 space-y-5">
-            <!-- Step 2: Diagnosis Info -->
+            <!-- Step 2: Deep Diagnosis & Step-by-Step Clinic Report -->
             <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700">STEP 2 · 약점 분류</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700">STEP 2 · AI 심층 약점 진단 & 정석 해설</span>
+                <span id="m-ai-badge" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✨ 심층 분석 완료</span>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">과목</label>
@@ -561,7 +586,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">세부 단원 / 유형</label>
-                  <input type="text" id="m-subtype" required placeholder="예: 빈칸 추론, 삼차함수 극값" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+                  <input type="text" id="m-subtype" required placeholder="예: 빈칸 추론(역접 구조), 삼차함수 극값" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">핵심 오답 원인</label>
@@ -575,14 +600,44 @@
                   </select>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+              <!-- Detailed Clinic Sections -->
+              <div class="space-y-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">AI 진단 요약</label>
-                  <input type="text" id="m-diagnosis" placeholder="AI 분석 시 자동 입력됩니다" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">🔍 문제 핵심 판독 & 출제 의도</label>
+                  <textarea id="m-problem-summary" rows="2" placeholder="AI 분석 시 사진/지문에서 읽어낸 문제의 핵심 조건과 출제자의 질문 의도가 입력됩니다." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs sm:text-sm leading-relaxed outline-none focus:bg-white focus:border-indigo-500 resize-y"></textarea>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">1줄 액션 처방</label>
-                  <input type="text" id="m-prescription" placeholder="다음 시험에서 실천할 행동" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-indigo-500" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-extrabold text-rose-700 mb-1">🎯 왜 틀렸을까? (함정 & 오답 원인 심층 분석)</label>
+                    <textarea id="m-diagnosis" rows="4" placeholder="매력적 오답에 빠진 이유, 놓친 구문/수식 조건, 잘못된 추론 과정이 구체적으로 분석됩니다." class="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed outline-none focus:bg-white focus:border-rose-400 resize-y"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-indigo-700 mb-1">🧭 단계별 정석 풀이 & 오답 소거 과정</label>
+                    <textarea id="m-step-solution" rows="4" placeholder="1단계 → 2단계 → 3단계 순서로 정답을 도출하는 구체적인 풀이 과정과 핵심 문장/식 해설이 입력됩니다." class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed outline-none focus:bg-white focus:border-indigo-500 resize-y"></textarea>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-extrabold text-violet-700 mb-1">📌 꼭 챙겨야 할 핵심 개념 · 구문 · 공식</label>
+                    <textarea id="m-core-concept" rows="3" placeholder="이 문제에서 흔들린 필수 문법/어휘/공식/개념 정리가 입력됩니다." class="w-full rounded-xl border border-violet-200 bg-violet-50/30 px-3.5 py-2 text-xs sm:text-sm leading-relaxed outline-none focus:bg-white focus:border-violet-500 resize-y"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-emerald-700 mb-1">💊 다음 시험 실전 행동 처방 (Action Routine)</label>
+                    <textarea id="m-prescription" rows="3" placeholder="다음 시험장에서 같은 유형을 만났을 때 즉시 실천할 구체적인 풀이 행동 규칙이 입력됩니다." class="w-full rounded-xl border border-emerald-200 bg-emerald-50/30 px-3.5 py-2 text-xs sm:text-sm leading-relaxed outline-none focus:bg-white focus:border-emerald-500 resize-y"></textarea>
+                  </div>
+                </div>
+
+                <!-- Twin Verification Mini Quiz Preview (shown after AI analysis) -->
+                <div id="m-twin-quiz-box" class="hidden rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-900">🧪 개념 완전 정복 확인용 쌍둥이 미니 퀴즈</span>
+                    <button type="button" onclick="document.getElementById('m-twin-answer-wrap').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-[11px] font-extrabold text-amber-800 transition">정답 · 해설 보기</button>
+                  </div>
+                  <p id="m-twin-question-text" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+                  <div id="m-twin-answer-wrap" class="hidden pt-2 border-t border-amber-200/80 text-xs text-emerald-900 font-semibold leading-relaxed"></div>
                 </div>
               </div>
             </div>
@@ -593,25 +648,31 @@
                 <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">STEP 3 · ✍️ 내 말로 요약하기 (메타인지 핵심)</span>
                 <button type="button" id="btn-ai-check-summary" onclick="window.checkSummaryWithAI()" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                   <i data-lucide="bot" class="w-3.5 h-3.5"></i>
-                  <span id="ai-check-text">🤖 AI 내 요약 점검받기</span>
+                  <span id="ai-check-text">🤖 AI 내 요약 심층 첨삭받기</span>
                 </button>
+              </div>
+
+              <!-- Personalized Metacognitive Prompt Question from AI -->
+              <div id="m-metacog-hint-box" class="hidden rounded-2xl bg-indigo-600 text-white p-3.5 text-xs sm:text-sm leading-relaxed shadow-xs">
+                <span class="block text-[11px] font-extrabold text-amber-300 mb-0.5">💡 AI 코치의 메타인지 유도 질문 (이 질문에 답하듯 아래 요약을 적어보세요!)</span>
+                <p id="m-metacog-hint-text" class="font-bold"></p>
               </div>
 
               <!-- Quick Helper Chips -->
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="window.appendSummaryChip('나는 ~라고 착각했는데, 사실은 ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "나는 ~라고 착각했는데..."</button>
-                <button type="button" onclick="window.appendSummaryChip('이 문제의 핵심 함정은 ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "이 문제의 핵심 함정은..."</button>
-                <button type="button" onclick="window.appendSummaryChip('다음엔 먼저 ~를 확인하자: ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "다음엔 먼저 ~를 확인하자"</button>
+                <button type="button" onclick="window.appendSummaryChip('나는 ~라고 착각했는데, 사실 지문/조건의 핵심 근거는 ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "나는 ~라고 착각했는데..."</button>
+                <button type="button" onclick="window.appendSummaryChip('내가 고른 오답 선지의 함정은 ~였고, 정답이 되려면 ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "오답 선지의 함정은..."</button>
+                <button type="button" onclick="window.appendSummaryChip('다음엔 풀이할 때 가장 먼저 ~부터 체크하자: ')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-600 transition">+ "다음엔 먼저 ~부터 체크하자"</button>
               </div>
 
               <div class="space-y-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-800 mb-1">① 내가 헷갈렸던 지점 / 틀린 진짜 이유</label>
-                  <textarea id="m-my-reason" rows="2" placeholder="솔직하게 내가 왜 틀렸는지 내 언어로 적어보세요." class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
+                  <textarea id="m-my-reason" rows="2" placeholder="솔직하게 어느 문장·조건·함정에서 내 생각이 삐끗했는지 내 언어로 적어보세요." class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-800 mb-1">② 친구에게 설명하듯 내 말로 정리한 핵심 원리</label>
-                  <textarea id="m-my-summary" rows="2" placeholder="이 개념을 모르는 친구에게 1~2문장으로 설명해 준다면?" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
+                  <textarea id="m-my-summary" rows="2" placeholder="같은 문제를 틀린 친구에게 1~2문장으로 핵심 해법을 가르쳐 준다면?" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
                 </div>
               </div>
 
@@ -619,7 +680,7 @@
               <div id="ai-summary-feedback-box" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs sm:text-sm text-emerald-950 leading-relaxed"></div>
 
               <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-md shadow-indigo-200 transition">
-                오답 노트 & 내 말 요약 저장하기
+                오답 심층 클리닉 & 내 말 요약 저장하기
               </button>
             </div>
           </div>
@@ -1225,33 +1286,72 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Mistake Detail Modal -->
+  <!-- Mistake Detail Modal (Deep Clinic Report) -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div id="detail-badges" class="flex items-center gap-1.5 flex-wrap"></div>
-        <button onclick="window.closeDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <img id="detail-img" class="hidden w-full max-h-64 object-contain rounded-2xl border border-slate-100 bg-slate-50" alt="오답 사진" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <span class="font-extrabold text-slate-500 block mb-1">AI 진단 요약</span>
-          <p id="detail-diagnosis" class="text-slate-800 font-medium leading-relaxed"></p>
-        </div>
-        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-          <span class="font-extrabold text-indigo-600 block mb-1">1줄 액션 처방</span>
-          <p id="detail-prescription" class="text-indigo-950 font-medium leading-relaxed"></p>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-detail-reanalyze" onclick="window.reanalyzeDetailMistakeAI()" class="px-2.5 py-1 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-[11px] font-extrabold transition">✨ AI 심층 재분석</button>
+          <button onclick="window.closeDetailModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
       </div>
-      <div class="space-y-2.5">
+
+      <img id="detail-img" class="hidden w-full max-h-72 object-contain rounded-2xl border border-slate-100 bg-slate-50" alt="오답 사진" />
+
+      <!-- Student Choice vs Correct Answer & Problem Summary -->
+      <div id="detail-choice-bar" class="hidden flex-wrap items-center gap-2 text-xs"></div>
+      <div id="detail-problem-summary-wrap" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm space-y-1">
+        <span class="font-extrabold text-slate-600 block text-xs">🔍 문제 핵심 판독 & 출제 의도</span>
+        <p id="detail-problem-summary" class="text-slate-800 leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <!-- Deep Trap Diagnosis & Step-by-Step Solution -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-2xl bg-rose-50/50 border border-rose-200/80 space-y-1">
+          <span class="font-extrabold text-rose-700 block text-xs">🎯 왜 틀렸을까? (함정 & 오답 원인 심층 진단)</span>
+          <p id="detail-diagnosis" class="text-slate-800 leading-relaxed whitespace-pre-line"></p>
+        </div>
+        <div id="detail-solution-wrap" class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-1">
+          <span class="font-extrabold text-indigo-700 block text-xs">🧭 단계별 정석 풀이 & 오답 소거 해설</span>
+          <p id="detail-solution" class="text-slate-800 leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- Core Concept & Action Prescription -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div id="detail-concept-wrap" class="p-3.5 rounded-2xl bg-violet-50/50 border border-violet-200/80 space-y-1">
+          <span class="font-extrabold text-violet-700 block text-xs">📌 필수 핵심 개념 · 구문 · 공식</span>
+          <p id="detail-concept" class="text-slate-800 leading-relaxed whitespace-pre-line"></p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1">
+          <span class="font-extrabold text-emerald-700 block text-xs">💊 다음 시험 실전 행동 처방</span>
+          <p id="detail-prescription" class="text-emerald-950 font-medium leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- Twin Verification Mini Quiz -->
+      <div id="detail-twin-wrap" class="hidden p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-900">🧪 개념 완전 정복 확인용 쌍둥이 미니 퀴즈</span>
+          <button type="button" onclick="document.getElementById('detail-twin-answer').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-[11px] font-extrabold text-amber-800 transition">정답 · 해설 보기</button>
+        </div>
+        <p id="detail-twin-question" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed whitespace-pre-line"></p>
+        <p id="detail-twin-answer" class="hidden pt-2 border-t border-amber-200 text-xs text-emerald-900 font-semibold leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <!-- Student's Own Words Summary -->
+      <div class="space-y-2.5 pt-2 border-t border-slate-100">
         <div class="flex items-center justify-between">
           <label class="text-xs font-extrabold text-slate-800">✍️ 내 말로 요약 수정</label>
-          <button type="button" onclick="window.recheckDetailSummaryAI()" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">🤖 AI 요약 재점검</button>
+          <button type="button" onclick="window.recheckDetailSummaryAI()" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">🤖 AI 요약 심층 재첨삭</button>
         </div>
+        <div id="detail-metacog-hint" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 font-semibold"></div>
         <textarea id="detail-reason" rows="2" placeholder="내가 틀린 진짜 이유" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
         <textarea id="detail-summary" rows="2" placeholder="친구에게 설명하듯 내 말로 정리한 핵심 원리" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:border-indigo-500 resize-none"></textarea>
         <div id="detail-ai-feedback" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed"></div>
       </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="window.deleteCurrentMistake()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
         <div class="flex flex-wrap gap-2">
@@ -2520,21 +2620,35 @@
     };
 
     // =========================================================================
-    // 6. MISTAKE REGISTER, IMAGE COMPRESSION & GEMINI AI
+    // 6. MISTAKE REGISTER, HIGH-RES IMAGE COMPRESSION & DEEP GEMINI AI CLINIC
     // =========================================================================
+    const VALID_CAUSES = ['개념 부족', '문제 오독', '계산 실수', '추론 오류', '시간 부족', '조건 누락'];
+    let pendingAnalysisMeta = { metacogQuestion: '', twinQuizQuestion: '', twinQuizAnswer: '' };
+
+    function normalizeMistakeCause(rawCause) {
+      const s = String(rawCause || '').trim();
+      if (VALID_CAUSES.includes(s)) return s;
+      if (s.includes('계산')) return '계산 실수';
+      if (s.includes('오독') || s.includes('잘못 읽') || s.includes('선지')) return '문제 오독';
+      if (s.includes('조건') || s.includes('범위') || s.includes('누락')) return '조건 누락';
+      if (s.includes('시간')) return '시간 부족';
+      if (s.includes('추론') || s.includes('논리') || s.includes('문맥') || s.includes('함정')) return '추론 오류';
+      return '개념 부족';
+    }
+
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 1000;
+            const maxW = 1400;
             const scale = img.width > maxW ? maxW / img.width : 1;
             const canvas = document.createElement('canvas');
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -2553,7 +2667,7 @@
         document.getElementById('preview-img').classList.remove('hidden');
         document.getElementById('upload-placeholder').classList.add('hidden');
         document.getElementById('btn-clear-img').classList.remove('hidden');
-        showToast('이미지가 깔끔하게 압축되어 업로드되었습니다.', 'success');
+        showToast('고해상도 오답 이미지가 준비되었습니다. [AI 심층 오답 클리닉]을 눌러보세요!', 'success');
       } catch {
         showToast('이미지 처리 중 오류가 발생했습니다.', 'error');
       }
@@ -2583,36 +2697,82 @@
       el.focus();
     };
 
-    window.analyzeMistakeWithAI = async function () {
-      const btn = document.getElementById('btn-ai-analyze');
-      const txt = document.getElementById('ai-analyze-text');
-      const currentSubject = document.getElementById('m-subject').value;
-      const existingSubType = document.getElementById('m-subtype').value.trim();
-      const existingReason = document.getElementById('m-my-reason').value.trim();
-
-      btn.disabled = true; txt.textContent = 'AI가 오답을 분석 중...';
-
+    async function runDeepMistakeAnalysisAI({ subject, subType, myChoice, correctAnswer, problemContext, myReason, imageBase64 }) {
       const fallbackMistakeAnalysis = () => {
         const defaults = {
-          '수학': { subType: existingSubType || '함수 그래프·조건 해석', cause: '조건 누락', diagnosis: '문제에 주어진 범위나 부호 조건을 끝까지 확인하지 않고 성급히 식을 세운 패턴입니다.', prescription: '풀이 전 주어진 조건(범위, 부호, 정수 여부)에 동그라미 치고 마지막에 역검산하기.' },
-          '영어': { subType: existingSubType || '빈칸 추론 · 문맥 파악', cause: '추론 오류', diagnosis: '지문 초반의 익숙한 단어에 끌려 후반부 역접(However, Yet) 뒤의 핵심 주장을 놓쳤을 가능성이 높습니다.', prescription: '연결어와 지시어에 밑줄을 긋고, 빈칸 문장을 내 말로 한글 재진술한 뒤 선택지 고르기.' },
-          '국어': { subType: existingSubType || '비문학 독해 · 선지 판단', cause: '문제 오독', diagnosis: '지문의 세부 정보와 선지의 인과관계를 반대로 읽거나 극단적 표현을 놓친 유형입니다.', prescription: '선지의 주어·서술어와 인과 방향을 지문 근거 문장과 1:1로 대조하며 확인하기.' },
-          '과학': { subType: existingSubType || '핵심 개념 적용 · 자료 해석', cause: '개념 부족', diagnosis: '그래프·표의 축 단위나 핵심 원리의 적용 조건을 혼동했을 가능성이 큽니다.', prescription: '자료의 가로/세로축 단위를 먼저 읽고, 핵심 원리를 친구에게 설명하듯 1줄로 정리하기.' },
-          '사회': { subType: existingSubType || '개념 비교 · 사례 적용', cause: '개념 부족', diagnosis: '비슷한 두 개념의 결정적 차이점을 구분하지 못해 사례 적용에서 흔들린 패턴입니다.', prescription: '헷갈리는 두 개념의 차이점을 비교표 2줄로 요약해 외우기.' }
+          '영어': {
+            subType: subType || '독해 논리 추론 · 구문 해석',
+            cause: '추론 오류',
+            problemSummary: '지문의 핵심 논리 전환(역접·대조·인과) 구간과 빈칸/선지 간의 패러프레이징(재진술) 관계를 정확히 연결해야 하는 문항입니다.',
+            diagnosis: '지문 초반의 익숙한 소재나 부분적인 단어 일치에 끌려 매력적인 오답 선지를 선택했을 가능성이 높습니다. 특히 However, Yet, Rather, Instead 등 논리가 뒤집히는 구간 뒤의 필자 핵심 주장을 정확히 구문 해석하지 않고 내 배경지식으로 비약한 지점을 점검해야 합니다.',
+            stepByStepSolution: '1단계 [타겟 설정]: 빈칸 또는 질문이 요구하는 문장의 주어·서술어와 부정어(not, rarely, little) 유무를 먼저 표시합니다.\n2단계 [근거 문장 포착]: 역접·결론 연결어 뒤의 핵심 근거 문장을 찾아 한글로 1줄 직역합니다.\n3단계 [패러프레이징 & 오답 소거]: 근거 문장과 핵심 의미가 1:1로 대응하는 정답 선지를 고르고, 지문 단어를 교묘히 짜깁기해 인과를 뒤집은 오답 선지를 소거합니다.',
+            coreConcept: '• 역접/대조 뒤 필자의 핵심 주장 파악\n• 패러프레이징(동의어·반의어 치환) 및 부정어 구문 해석 주의',
+            prescription: '선지를 보기 전 빈칸/핵심 문장에 들어갈 말을 내 말(한국어)로 먼저 적은 뒤 선지와 대조하고, 오답 선지가 왜 틀렸는지 근거 단어에 X표를 치는 루틴을 실천하세요.',
+            metacogQuestion: '지문에서 정답을 결정짓는 단 한 문장을 꼽는다면 어디였고, 내가 고른 오답 선지는 지문의 어느 말을 왜곡한 함정이었을까요?',
+            twinQuizQuestion: '[확인 퀴즈] 영어 빈칸 추론에서 지문의 핵심 단어가 그대로 들어간 선지가 오히려 오답 함정이 되는 가장 흔한 패턴 2가지는 무엇일까요?',
+            twinQuizAnswer: '① 지문의 단어를 그대로 쓰되 주어·목적어나 인과 방향을 정반대로 뒤집은 선지, ② 역접(However) 앞에 나온 통념(비판 대상)의 단어를 그대로 가져온 선지입니다.'
+          },
+          '수학': {
+            subType: subType || '함수 그래프 · 조건 해석',
+            cause: '조건 누락',
+            problemSummary: '주어진 식과 정의역·부호·정수 조건을 그래프 및 대수적 관계식으로 정확히 번역해 단계적으로 풀어야 하는 문항입니다.',
+            diagnosis: '핵심 공식 자체는 알고 있었으나 문제 첫머리와 괄호 안에 숨은 제한 조건(정의역 범위, 최고차항 부호, 등호 포함 여부, 서로 다른 실근 개수 조건)을 식 세우기 단계에서 누락하거나 케이스 분류 중 하나를 성급히 버린 패턴입니다.',
+            stepByStepSolution: '1단계 [조건 번호 매기기]: 문제에 주어진 모든 조건(범위, 부호, 연속/미분가능 등)에 ①, ②, ③ 번호를 매깁니다.\n2단계 [그래프·수식 연결]: 도함수나 개형을 그려 경계값과 극값의 위치를 시각화하고 조건식을 세웁니다.\n3단계 [제한 조건 필터링]: 구한 해들이 ①~③ 제한 범위 안에 실제로 들어오는지 대입해 무연근을 걸러냅니다.',
+            coreConcept: '• 정의역·치역 제한 범위에 따른 해의 판별\n• 경계값(등호 성립 조건) 및 그래프 개형 케이스 분류',
+            prescription: '문제를 읽을 때 제한 조건에 반드시 동그라미를 치고, 답을 내기 직전 "내가 안 쓴 조건이 하나라도 있는가?"를 3초간 역점검하세요.',
+            metacogQuestion: '내 풀이 과정에서 등호(=)나 부호 조건이 바뀌는 경계 지점을 빠짐없이 확인했나요?',
+            twinQuizQuestion: '[확인 퀴즈] 방정식이나 부등식을 치환(예: t = f(x))하여 풀 때 가장 먼저 옆에 적어두어야 하는 필수 조건은 무엇일까요?',
+            twinQuizAnswer: '치환한 새 문자 t의 새로운 범위(치역)와, t값 하나에 대응하는 원래 실근 x의 개수를 반드시 먼저 적어두어야 합니다.'
+          }
         };
-        const base = defaults[currentSubject] || { subType: existingSubType || '핵심 개념 · 조건 분석', cause: '개념 부족', diagnosis: '문제의 핵심 요구사항과 개념 연결이 매끄럽지 않았습니다.', prescription: '틀린 지점을 내 말로 1~2문장 요약하고 24시간 내에 백지 복습하기.' };
-        return {
-          subject: currentSubject,
-          subType: base.subType,
-          cause: existingReason.includes('계산') ? '계산 실수' : existingReason.includes('시간') ? '시간 부족' : base.cause,
-          diagnosis: uploadedBase64 ? `[이미지 첨부 확인] ${base.diagnosis}` : base.diagnosis,
-          prescription: base.prescription
+        const base = defaults[subject] || {
+          subType: subType || '핵심 개념 적용 · 자료/선지 분석',
+          cause: '개념 부족',
+          problemSummary: '핵심 개념의 정확한 정의와 제시된 자료·지문의 근거를 결합해 선지의 정오를 가려내야 하는 문항입니다.',
+          diagnosis: '개념을 어렴풋이 익숙한 상태로만 기억해, 조건이 조금 변형되거나 비슷한 두 개념을 비교하는 매력적 선지에서 판단 기준이 흔들렸습니다.',
+          stepByStepSolution: '1단계 [발문 조건 확인]: "옳은 것 / 옳지 않은 것"과 핵심 단서를 먼저 표시합니다.\n2단계 [근거 1:1 매칭]: 제시문·자료의 수치/문장과 각 선지의 인과 방향을 하나씩 대조합니다.\n3단계 [핵심 원리 검증]: 헷갈린 선지가 어떤 개념 정의와 충돌하는지 명확히 밝힙니다.',
+          coreConcept: '• 핵심 개념의 정확한 성립 조건과 예외 사례 구분\n• 자료(표·그래프·지문)와 선지 간 인과관계 검증',
+          prescription: '틀린 선지 옆에 왜 틀렸는지 정확한 근거를 한 줄로 고쳐 쓰는 연습을 하고, 24시간 이내에 백지에 핵심 원리를 내 말로 재설명해 보세요.',
+          metacogQuestion: '이 문제에서 나를 가장 헷갈리게 만든 선지 두 개의 결정적인 차이는 무엇이었나요?',
+          twinQuizQuestion: '[확인 퀴즈] 내가 이 문제를 완벽히 이해했는지 확인하려면 친구에게 어떤 순서로 설명해 주어야 할까요?',
+          twinQuizAnswer: '① 문제가 묻는 핵심 조건 → ② 정답을 결정짓는 근거 문장/공식 → ③ 내가 빠졌던 오답 함정이 왜 틀렸는지 순서로 막힘없이 설명할 수 있어야 합니다.'
         };
+        return { subject, ...base };
       };
 
-      const parts = [{ text: `이 시험 문제 오답을 분석해서 과목(영어/수학/국어/과학/사회/기타 중 택1), 세부 단원/유형, 핵심 오답 원인(개념 부족/문제 오독/계산 실수/추론 오류/시간 부족/조건 누락 중 택1), 진단 요약(1줄), 액션 처방(1줄)을 JSON으로 답해줘. 현재 선택 과목: ${currentSubject}, 메모: ${existingSubType} ${existingReason}` }];
-      if (uploadedBase64) {
-        parts.push({ inlineData: { mimeType: 'image/jpeg', data: uploadedBase64.split(',')[1] } });
+      const prompt = `당신은 대한민국 최상위권 학생들을 지도하는 1:1 심층 학습 클리닉 전문 선생님입니다.
+학생이 제출한 시험 오답(첨부된 문제 사진 및/또는 아래 입력 정보)을 아주 꼼꼼하고 구체적으로 분석해 주세요. 추상적이거나 뻔한 한 줄 조언은 절대 금지하며, 실제 이 문제의 문장·수식·선지·학생 필기 흔적을 직접 인용하여 과외 선생님이 옆에서 짚어주듯 분석해야 합니다.
+
+[학생 입력 정보]
+- 선택 과목: ${subject}
+- 학생이 적은 단원/유형: ${subType || '미입력 (문제 보고 자동 판별)'}
+- 학생이 고른 오답(내 답): ${myChoice || '미입력 (사진 속 체크/풀이 흔적 확인)'}
+- 실제 정답: ${correctAnswer || '미입력 (문제를 직접 풀어 정답 도출)'}
+- 문제 텍스트 / 막혔던 부분 메모: ${problemContext || '첨부 이미지 참고'}
+- 학생이 적은 틀린 이유 초안: ${myReason || '미입력'}
+
+[과목별 심층 분석 필수 지침]
+- 사진이 첨부되었다면 사진 속 지문, 수식, 그래프, 보기(①~⑤), 학생의 손글씨 풀이/밑줄 흔적을 정확히 판독해 실제 표현을 인용하세요.
+- 영어일 경우: (1) 지문 핵심 문장 원문 인용 및 정확한 구문·어휘 해석, (2) 논리 단서(연결어·지시어·대조 구조)와 패러프레이징 연결, (3) 왜 정답 선지가 답이고 학생이 고른(또는 가장 매력적인) 오답 선지가 어떤 함정(단어 짜깁기/반대 논리/범위 과장 등)인지 구체적 비교, (4) 필수 어휘·구문·문법 정리.
+- 수학·과학일 경우: (1) 주어진 조건과 구해야 할 값 정리, (2) 학생이 놓친 숨은 조건/식 변형/계산 함정 지적, (3) 1단계→2단계→3단계 수식 전개와 정확한 정답 도출 과정, (4) 필수 공식·개념·그래프 성질 정리.
+- 국어·사회일 경우: (1) 지문/자료 핵심 근거 인용, (2) 선지의 주어·서술어·인과 왜곡 지점 1:1 대조, (3) 매력적 오답 소거 근거와 핵심 개념 비교.
+
+다음 JSON 스키마에 맞춰 풍부하고 가독성 높게(단계별 줄바꿈 \\n 적극 활용) 작성하세요:
+- subject: 반드시 ["영어", "수학", "국어", "과학", "사회", "기타"] 중 하나
+- subType: 구체적인 세부 단원 및 문제 유형 (예: "영어 독해 - 빈칸 추론(역접·대조 구조)", "수학Ⅱ - 삼차함수의 극값과 방정식의 실근 개수")
+- cause: 반드시 ["개념 부족", "문제 오독", "계산 실수", "추론 오류", "시간 부족", "조건 누락"] 6개 중 가장 핵심적인 원인 딱 1개
+- problemSummary: 문제의 핵심 내용·조건 요약 및 출제자가 묻는 핵심 의도 (2~3문장, 실제 문제 내용 반영)
+- diagnosis: 왜 틀렸는지에 대한 심층 진단 (3~5문장. 학생이 빠진 매력적 오답 선지의 함정, 놓친 조건/구문/단서, 사고가 삐끗한 지점을 구체적으로 해부)
+- stepByStepSolution: "1단계: ...\\n2단계: ...\\n3단계: ..." 형식의 구체적이고 명쾌한 정석 풀이 및 정답 도출·오답 소거 해설 (실제 수식/문장 해석 포함)
+- coreConcept: 이 문제에서 반드시 외우고 넘어가야 할 핵심 개념·구문·어휘·공식 정리 (불릿 • 활용, 2~4줄)
+- prescription: 다음 시험장에서 똑같은 유형을 만났을 때 손으로 바로 실행할 구체적인 실전 행동 루틴 (2~3문장)
+- metacogQuestion: 학생이 '내 말로 요약'을 스스로 작성할 때 생각의 물꼬를 터줄 이 문제 맞춤형 메타인지 질문 1개
+- twinQuizQuestion: 이 문제의 핵심 원리를 제대로 이해했는지 즉시 테스트하는 짧은 쌍둥이 변형/개념 확인 미니 퀴즈 1문제
+- twinQuizAnswer: 위 쌍둥이 미니 퀴즈의 정확한 정답과 1~2문장 해설`;
+
+      const parts = [{ text: prompt }];
+      if (imageBase64 && imageBase64.includes(',')) {
+        parts.push({ inlineData: { mimeType: 'image/jpeg', data: imageBase64.split(',')[1] } });
       }
 
       const res = await callGeminiSafe({
@@ -2623,10 +2783,23 @@
             responseSchema: {
               type: 'OBJECT',
               properties: {
-                subject: { type: 'STRING' }, subType: { type: 'STRING' }, cause: { type: 'STRING' },
-                diagnosis: { type: 'STRING' }, prescription: { type: 'STRING' }
+                subject: { type: 'STRING', enum: ['영어', '수학', '국어', '과학', '사회', '기타'] },
+                subType: { type: 'STRING' },
+                cause: { type: 'STRING', enum: VALID_CAUSES },
+                problemSummary: { type: 'STRING' },
+                diagnosis: { type: 'STRING' },
+                stepByStepSolution: { type: 'STRING' },
+                coreConcept: { type: 'STRING' },
+                prescription: { type: 'STRING' },
+                metacogQuestion: { type: 'STRING' },
+                twinQuizQuestion: { type: 'STRING' },
+                twinQuizAnswer: { type: 'STRING' }
               },
-              required: ['subject', 'subType', 'cause', 'diagnosis', 'prescription']
+              required: [
+                'subject', 'subType', 'cause', 'problemSummary', 'diagnosis',
+                'stepByStepSolution', 'coreConcept', 'prescription',
+                'metacogQuestion', 'twinQuizQuestion', 'twinQuizAnswer'
+              ]
             }
           }
         },
@@ -2634,15 +2807,83 @@
         fallbackFn: fallbackMistakeAnalysis
       });
 
-      const parsed = res.data;
-      document.getElementById('m-subject').value = SUBJECT_COLORS[parsed.subject] ? parsed.subject : currentSubject;
-      document.getElementById('m-subtype').value = parsed.subType || '';
-      document.getElementById('m-cause').value = parsed.cause || '개념 부족';
-      document.getElementById('m-diagnosis').value = parsed.diagnosis || '';
-      document.getElementById('m-prescription').value = parsed.prescription || '';
-      showToast(res.usedFallback ? '⚡ 내장 스마트 약점 분석으로 항목을 채웠습니다! 이제 내 말로 요약해 보세요.' : 'AI 약점 분석이 완료되었습니다! 이제 내 말로 요약해 보세요.', 'success');
+      const d = res.data || {};
+      d.subject = SUBJECT_COLORS[d.subject] ? d.subject : subject;
+      d.cause = normalizeMistakeCause(d.cause);
+      return { ...res, data: d };
+    }
 
-      btn.disabled = false; txt.textContent = 'Gemini AI 자동 약점 분석';
+    window.analyzeMistakeWithAI = async function () {
+      const btn = document.getElementById('btn-ai-analyze');
+      const txt = document.getElementById('ai-analyze-text');
+      const currentSubject = document.getElementById('m-subject').value;
+      const existingSubType = document.getElementById('m-subtype').value.trim();
+      const myChoice = document.getElementById('m-my-choice').value.trim();
+      const correctAnswer = document.getElementById('m-correct-answer').value.trim();
+      const problemContext = document.getElementById('m-problem-context').value.trim();
+      const existingReason = document.getElementById('m-my-reason').value.trim();
+
+      if (!uploadedBase64 && !problemContext && !existingSubType) {
+        showToast('오답 사진을 업로드하거나 문제 지문/수식 또는 단원 메모를 먼저 입력해 주세요!', 'info');
+        return;
+      }
+
+      btn.disabled = true;
+      txt.textContent = 'AI 선생님이 문제와 함정을 정밀 분석 중...';
+
+      try {
+        const res = await runDeepMistakeAnalysisAI({
+          subject: currentSubject,
+          subType: existingSubType,
+          myChoice,
+          correctAnswer,
+          problemContext,
+          myReason: existingReason,
+          imageBase64: uploadedBase64
+        });
+
+        const parsed = res.data;
+        document.getElementById('m-subject').value = parsed.subject;
+        document.getElementById('m-subtype').value = parsed.subType || '';
+        document.getElementById('m-cause').value = parsed.cause;
+        document.getElementById('m-problem-summary').value = parsed.problemSummary || '';
+        document.getElementById('m-diagnosis').value = parsed.diagnosis || '';
+        document.getElementById('m-step-solution').value = parsed.stepByStepSolution || '';
+        document.getElementById('m-core-concept').value = parsed.coreConcept || '';
+        document.getElementById('m-prescription').value = parsed.prescription || '';
+
+        pendingAnalysisMeta = {
+          metacogQuestion: parsed.metacogQuestion || '',
+          twinQuizQuestion: parsed.twinQuizQuestion || '',
+          twinQuizAnswer: parsed.twinQuizAnswer || ''
+        };
+
+        const badge = document.getElementById('m-ai-badge');
+        badge.classList.remove('hidden');
+        badge.textContent = res.usedFallback ? '⚡ 기본 분석 적용됨' : '✨ Gemini 심층 클리닉 완료';
+
+        if (pendingAnalysisMeta.twinQuizQuestion) {
+          document.getElementById('m-twin-question-text').textContent = pendingAnalysisMeta.twinQuizQuestion;
+          document.getElementById('m-twin-answer-wrap').textContent = `✅ 정답 및 해설: ${pendingAnalysisMeta.twinQuizAnswer}`;
+          document.getElementById('m-twin-answer-wrap').classList.add('hidden');
+          document.getElementById('m-twin-quiz-box').classList.remove('hidden');
+        }
+
+        if (pendingAnalysisMeta.metacogQuestion) {
+          document.getElementById('m-metacog-hint-text').textContent = pendingAnalysisMeta.metacogQuestion;
+          document.getElementById('m-metacog-hint-box').classList.remove('hidden');
+        }
+
+        showToast(
+          res.usedFallback
+            ? `⚡ 기본 분석으로 채웠습니다 (${res.reason})`
+            : '✨ 1:1 심층 오답 분석과 단계별 해설이 완성되었습니다! 아래 내 말로 요약까지 채워보세요.',
+          res.usedFallback ? 'info' : 'success'
+        );
+      } finally {
+        btn.disabled = false;
+        txt.textContent = '✨ Gemini AI 1:1 심층 오답 클리닉 실행';
+      }
     };
 
     window.checkSummaryWithAI = async function () {
@@ -2651,37 +2892,51 @@
       if (!reason && !summary) { showToast('내 말로 요약을 먼저 작성해 주세요!', 'info'); return; }
       const btn = document.getElementById('btn-ai-check-summary');
       const txt = document.getElementById('ai-check-text');
-      btn.disabled = true; txt.textContent = '점검 중...';
+      btn.disabled = true; txt.textContent = '심층 첨삭 중...';
       const res = await requestSummaryFeedback(
         document.getElementById('m-subject').value,
         document.getElementById('m-subtype').value,
-        reason, summary
+        reason,
+        summary,
+        {
+          problemSummary: document.getElementById('m-problem-summary').value.trim(),
+          diagnosis: document.getElementById('m-diagnosis').value.trim(),
+          coreConcept: document.getElementById('m-core-concept').value.trim()
+        }
       );
       const box = document.getElementById('ai-summary-feedback-box');
-      box.innerHTML = (res.usedFallback ? renderFallbackBannerHTML(res.reason) : '') + `<div class="whitespace-pre-line">${res.data}</div>`;
+      box.innerHTML = (res.usedFallback ? renderFallbackBannerHTML(res.reason) : '') + `<div class="whitespace-pre-line">${escapeHtml(res.data)}</div>`;
       box.classList.remove('hidden');
-      btn.disabled = false; txt.textContent = '🤖 AI 내 요약 점검받기';
+      btn.disabled = false; txt.textContent = '🤖 AI 내 요약 심층 첨삭받기';
     };
 
-    async function requestSummaryFeedback(subject, subType, reason, summary) {
-      const prompt = `당신은 따뜻한 메타인지 학습 코치입니다. 학생이 [${subject} - ${subType}] 오답을 내 말로 요약했습니다.
-- 틀린 이유: ${reason}
-- 내 말 핵심 원리: ${summary}
-1) 잘 파악한 점 격려, 2) 논리적 보완 포인트 1가지, 3) 스스로에게 던질 확인 질문 1가지를 친근하게 피드백해 주세요.`;
+    async function requestSummaryFeedback(subject, subType, reason, summary, clinicContext = {}) {
+      const ctxBlock = (clinicContext.problemSummary || clinicContext.diagnosis || clinicContext.coreConcept)
+        ? `\n[이 문제의 실제 분석 정보]\n- 문제 핵심: ${clinicContext.problemSummary || '-'}\n- 실제 오답 함정 진단: ${clinicContext.diagnosis || '-'}\n- 필수 핵심 개념: ${clinicContext.coreConcept || '-'}`
+        : '';
+
+      const prompt = `당신은 예리하고 따뜻한 1:1 메타인지 학습 코치입니다. 학생이 [${subject} - ${subType}] 오답을 공부한 뒤 '내 말로 요약'을 작성했습니다.${ctxBlock}
+
+[학생이 직접 작성한 요약]
+- 내가 틀린 이유: ${reason || '(미작성)'}
+- 친구에게 설명하듯 정리한 핵심 원리: ${summary || '(미작성)'}
+
+이 문제의 실제 핵심 개념·함정과 학생의 요약을 대조하여 다음 4가지 항목으로 구체적이고 친절하게 첨삭해 주세요:
+1) 👏 정확히 짚어낸 핵심 포인트 칭찬 (학생 표현 인용)
+2) 🔍 보완할 논리적 빈틈 또는 빠진 조건 1가지 (실제 개념과 비교해 구체적으로)
+3) ✨ 더 완벽해지는 '내 말 요약' 업그레이드 예시 1문장
+4) ❓ 완전 정복 확인용 기습 질문 1개`;
 
       return await callGeminiSafe({
-        payload: { contents: [{ parts: [{ text: prompt }] }] },
+        payload: { contents: [{ role: 'user', parts: [{ text: prompt }] }] },
         expectJson: false,
         fallbackFn: () => {
           const totalLen = (reason + summary).length;
-          const hasAction = /다음|확인|체크|먼저|주의|기억/.test(reason + summary);
           const praise = totalLen >= 35
-            ? `👏 [${subject} - ${subType || '핵심 유형'}]에서 본인이 놓친 지점을 구체적인 내 언어로 잘 짚어냈어요!`
-            : `👍 핵심을 간결하게 잘 잡아냈어요! 조금만 더 구체적인 조건이나 예시를 덧붙이면 완벽해집니다.`;
-          const improve = hasAction
-            ? `💡 보완 포인트: 다음 시험에서 실천할 행동까지 잘 적어주셨네요. 이 원리가 통하지 않는 '예외 상황'이 있는지도 한 번 점검해 보세요.`
-            : `💡 보완 포인트: "다음에 비슷한 문제를 만나면 가장 먼저 OO을 확인하자"처럼 구체적인 행동 규칙을 한 줄 덧붙여 보세요.`;
-          const q = `❓ 스스로 확인 질문: 만약 이 개념을 처음 배우는 친구가 "왜 꼭 그래야 해?"라고 묻는다면, 지금 쓴 요약만으로 10초 안에 설명할 수 있을까요?`;
+            ? `👏 [${subject} - ${subType || '핵심 유형'}]에서 본인이 놓친 지점을 내 언어로 구체적으로 잘 짚어냈어요!`
+            : `👍 핵심 방향을 간결하게 잘 잡았어요! 여기에 문제의 결정적 단서나 조건을 한 단락 더 보태면 훨씬 탄탄해집니다.`;
+          const improve = `🔍 보완 포인트: ${clinicContext.coreConcept ? `이 문제의 필수 개념(${clinicContext.coreConcept.slice(0, 60)}...)과 연결하여` : ''} "어떤 조건일 때 이 원리를 적용하고, 어떤 함정을 피해야 하는지"까지 함께 적어보세요.`;
+          const q = `❓ 기습 확인 질문: 만약 친구가 "왜 내가 고른 오답은 답이 될 수 없어?"라고 묻는다면 지금 적은 요약만으로 명확히 반박해 줄 수 있나요?`;
           return `${praise}\n${improve}\n${q}`;
         }
       });
@@ -2694,8 +2949,17 @@
         subject: document.getElementById('m-subject').value,
         subType: document.getElementById('m-subtype').value.trim(),
         cause: document.getElementById('m-cause').value,
+        myChoice: document.getElementById('m-my-choice').value.trim(),
+        correctAnswer: document.getElementById('m-correct-answer').value.trim(),
+        problemContext: document.getElementById('m-problem-context').value.trim(),
+        problemSummary: document.getElementById('m-problem-summary').value.trim(),
         diagnosis: document.getElementById('m-diagnosis').value.trim(),
+        stepByStepSolution: document.getElementById('m-step-solution').value.trim(),
+        coreConcept: document.getElementById('m-core-concept').value.trim(),
         prescription: document.getElementById('m-prescription').value.trim(),
+        metacogQuestion: pendingAnalysisMeta.metacogQuestion || '',
+        twinQuizQuestion: pendingAnalysisMeta.twinQuizQuestion || '',
+        twinQuizAnswer: pendingAnalysisMeta.twinQuizAnswer || '',
         myReason: document.getElementById('m-my-reason').value.trim(),
         mySummary: document.getElementById('m-my-summary').value.trim(),
         status: 0,
@@ -2703,17 +2967,21 @@
         createdAt: Date.now()
       };
       mistakes.unshift(item);
+      pendingAnalysisMeta = { metacogQuestion: '', twinQuizQuestion: '', twinQuizAnswer: '' };
       await persistAllStudentData();
       document.getElementById('mistake-form').reset();
       window.clearUploadedImage({ stopPropagation: () => {} });
       document.getElementById('ai-summary-feedback-box').classList.add('hidden');
-      showToast('오답 노트가 저장되었습니다!', 'success');
+      document.getElementById('m-twin-quiz-box').classList.add('hidden');
+      document.getElementById('m-metacog-hint-box').classList.add('hidden');
+      document.getElementById('m-ai-badge').classList.add('hidden');
+      showToast('심층 오답 노트와 내 말 요약이 서버에 저장되었습니다!', 'success');
       currentMistakeSubTab = 'archive';
       window.switchTab('mistakes');
     };
 
     // =========================================================================
-    // 7. ARCHIVE & MISTAKE DETAIL MODAL (오답 보관함 & 상세 모달)
+    // 7. ARCHIVE & MISTAKE DETAIL MODAL (오답 보관함 & 심층 클리닉 모달)
     // =========================================================================
     const STATUS_META = [
       { label: '미복습', badge: 'bg-slate-100 text-slate-600', nextLabel: '1회 복습 완료로 올리기' },
@@ -2737,7 +3005,7 @@
         if (summaryF === 'DONE' && !isSummarized(m)) return false;
         if (summaryF === 'NONE' && isSummarized(m)) return false;
         if (kw) {
-          const hay = `${m.subject} ${m.subType} ${m.cause} ${m.diagnosis} ${m.prescription} ${m.myReason} ${m.mySummary}`.toLowerCase();
+          const hay = `${m.subject} ${m.subType} ${m.cause} ${m.problemSummary || ''} ${m.diagnosis || ''} ${m.stepByStepSolution || ''} ${m.coreConcept || ''} ${m.prescription || ''} ${m.myReason || ''} ${m.mySummary || ''}`.toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -2752,26 +3020,29 @@
         const sc = SUBJECT_COLORS[m.subject] || SUBJECT_COLORS['기타'];
         const st = STATUS_META[m.status || 0] || STATUS_META[0];
         const hasSum = isSummarized(m);
+        const isDeep = Boolean(m.stepByStepSolution || m.coreConcept);
         return `
-          <div onclick="window.openDetailModal('${m.id}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 hover:border-indigo-300 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-3">
+          <div onclick="window.openDetailModal('${escapeHtml(m.id)}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 hover:border-indigo-300 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-3">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${sc.bg} ${sc.text}">${m.subject}</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600">${m.cause}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${sc.bg} ${sc.text}">${escapeHtml(m.subject)}</span>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600">${escapeHtml(m.cause)}</span>
+                  ${isDeep ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-violet-50 text-violet-700">✨ 심층해설</span>` : ''}
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}">${st.label}</span>
               </div>
-              <h4 class="text-sm font-extrabold text-slate-900 line-clamp-1">${m.subType || '세부 유형 미입력'}</h4>
+              <h4 class="text-sm font-extrabold text-slate-900 line-clamp-1">${escapeHtml(m.subType || '세부 유형 미입력')}</h4>
               ${m.image ? `<img src="${m.image}" class="w-full h-32 object-cover rounded-xl border border-slate-100" alt="오답 썸네일" />` : ''}
+              ${m.diagnosis ? `<p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">🎯 ${escapeHtml(m.diagnosis)}</p>` : ''}
               ${hasSum
-                ? `<div class="p-2.5 rounded-xl bg-indigo-50/70 border-l-4 border-indigo-500 text-xs text-slate-800 line-clamp-2">✍️ ${m.mySummary || m.myReason}</div>`
+                ? `<div class="p-2.5 rounded-xl bg-indigo-50/70 border-l-4 border-indigo-500 text-xs text-slate-800 line-clamp-2">✍️ ${escapeHtml(m.mySummary || m.myReason)}</div>`
                 : `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">⚠️ 아직 내 말로 요약되지 않았습니다 (클릭해서 정리)</div>`
               }
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100">
-              <span>${m.prescription ? '💡 ' + m.prescription.slice(0, 22) + (m.prescription.length > 22 ? '...' : '') : '상세 보기 및 복습'}</span>
-              <span class="font-bold text-indigo-600">열기 →</span>
+              <span class="truncate max-w-[75%]">${m.prescription ? '💊 ' + escapeHtml(m.prescription) : '상세 풀이 및 복습 열기'}</span>
+              <span class="font-bold text-indigo-600 shrink-0">열기 →</span>
             </div>
           </div>
         `;
@@ -2785,17 +3056,64 @@
       const sc = SUBJECT_COLORS[m.subject] || SUBJECT_COLORS['기타'];
       const st = STATUS_META[m.status || 0] || STATUS_META[0];
       document.getElementById('detail-badges').innerHTML = `
-        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${sc.bg} ${sc.text}">${m.subject}</span>
-        <span class="text-sm font-extrabold text-slate-900">${m.subType || ''}</span>
-        <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600">${m.cause}</span>
+        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${sc.bg} ${sc.text}">${escapeHtml(m.subject)}</span>
+        <span class="text-sm font-extrabold text-slate-900">${escapeHtml(m.subType || '')}</span>
+        <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600">${escapeHtml(m.cause)}</span>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.badge}">${st.label}</span>
       `;
       const imgEl = document.getElementById('detail-img');
       if (m.image) { imgEl.src = m.image; imgEl.classList.remove('hidden'); }
       else { imgEl.classList.add('hidden'); }
 
-      document.getElementById('detail-diagnosis').textContent = m.diagnosis || '입력된 진단 없음';
+      // Choice bar
+      const choiceBar = document.getElementById('detail-choice-bar');
+      if (m.myChoice || m.correctAnswer) {
+        choiceBar.classList.remove('hidden');
+        choiceBar.classList.add('flex');
+        choiceBar.innerHTML = `
+          ${m.myChoice ? `<span class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold">❌ 내가 고른 답: ${escapeHtml(m.myChoice)}</span>` : ''}
+          ${m.correctAnswer ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">✅ 실제 정답: ${escapeHtml(m.correctAnswer)}</span>` : ''}
+        `;
+      } else {
+        choiceBar.classList.add('hidden');
+        choiceBar.classList.remove('flex');
+      }
+
+      // Problem summary
+      const pSumWrap = document.getElementById('detail-problem-summary-wrap');
+      if (m.problemSummary || m.problemContext) {
+        pSumWrap.classList.remove('hidden');
+        document.getElementById('detail-problem-summary').textContent = m.problemSummary || m.problemContext;
+      } else {
+        pSumWrap.classList.add('hidden');
+      }
+
+      document.getElementById('detail-diagnosis').textContent = m.diagnosis || '입력된 진단 없음 (상단의 [✨ AI 심층 재분석]을 눌러 상세 해설을 받아보세요!)';
+      document.getElementById('detail-solution').textContent = m.stepByStepSolution || '상단의 [✨ AI 심층 재분석] 버튼을 누르면 단계별 정석 풀이가 생성됩니다.';
+      document.getElementById('detail-concept').textContent = m.coreConcept || '상단의 [✨ AI 심층 재분석] 버튼을 누르면 핵심 개념·구문·공식 노트가 생성됩니다.';
       document.getElementById('detail-prescription').textContent = m.prescription || '입력된 처방 없음';
+
+      // Twin quiz
+      const twinWrap = document.getElementById('detail-twin-wrap');
+      const twinAns = document.getElementById('detail-twin-answer');
+      if (m.twinQuizQuestion) {
+        twinWrap.classList.remove('hidden');
+        document.getElementById('detail-twin-question').textContent = m.twinQuizQuestion;
+        twinAns.textContent = `✅ 정답 및 해설: ${m.twinQuizAnswer || ''}`;
+        twinAns.classList.add('hidden');
+      } else {
+        twinWrap.classList.add('hidden');
+      }
+
+      // Metacog hint
+      const metaHint = document.getElementById('detail-metacog-hint');
+      if (m.metacogQuestion) {
+        metaHint.classList.remove('hidden');
+        metaHint.textContent = `💡 메타인지 유도 질문: ${m.metacogQuestion}`;
+      } else {
+        metaHint.classList.add('hidden');
+      }
+
       document.getElementById('detail-reason').value = m.myReason || '';
       document.getElementById('detail-summary').value = m.mySummary || '';
       document.getElementById('detail-ai-feedback').classList.add('hidden');
@@ -2803,6 +3121,43 @@
 
       const modal = document.getElementById('detail-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
+    };
+
+    window.reanalyzeDetailMistakeAI = async function () {
+      const m = mistakes.find(x => x.id === activeDetailId);
+      if (!m) return;
+      const btn = document.getElementById('btn-detail-reanalyze');
+      btn.disabled = true; btn.textContent = '심층 분석 중...';
+      showToast('AI 선생님이 이 오답을 1:1 심층 클리닉으로 재분석하고 있습니다...', 'info');
+      try {
+        const res = await runDeepMistakeAnalysisAI({
+          subject: m.subject,
+          subType: m.subType,
+          myChoice: m.myChoice || '',
+          correctAnswer: m.correctAnswer || '',
+          problemContext: m.problemContext || m.problemSummary || '',
+          myReason: document.getElementById('detail-reason').value.trim() || m.myReason || '',
+          imageBase64: m.image || ''
+        });
+        const d = res.data;
+        m.subject = d.subject;
+        m.subType = d.subType || m.subType;
+        m.cause = d.cause || m.cause;
+        m.problemSummary = d.problemSummary || m.problemSummary;
+        m.diagnosis = d.diagnosis || m.diagnosis;
+        m.stepByStepSolution = d.stepByStepSolution || '';
+        m.coreConcept = d.coreConcept || '';
+        m.prescription = d.prescription || m.prescription;
+        m.metacogQuestion = d.metacogQuestion || '';
+        m.twinQuizQuestion = d.twinQuizQuestion || '';
+        m.twinQuizAnswer = d.twinQuizAnswer || '';
+
+        await persistAllStudentData();
+        window.openDetailModal(m.id);
+        showToast(res.usedFallback ? `⚡ 기본 분석이 적용되었습니다 (${res.reason})` : '✨ 심층 오답 해설과 쌍둥이 퀴즈로 업그레이드되었습니다!', 'success');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ AI 심층 재분석';
+      }
     };
 
     window.closeDetailModal = function () {
@@ -2817,10 +3172,14 @@
       const reason = document.getElementById('detail-reason').value.trim();
       const summary = document.getElementById('detail-summary').value.trim();
       if (!reason && !summary) { showToast('내 말로 요약을 먼저 입력해 주세요.', 'info'); return; }
-      showToast('요약을 점검하고 있습니다...', 'info');
-      const res = await requestSummaryFeedback(m.subject, m.subType, reason, summary);
+      showToast('요약을 심층 첨삭하고 있습니다...', 'info');
+      const res = await requestSummaryFeedback(m.subject, m.subType, reason, summary, {
+        problemSummary: m.problemSummary,
+        diagnosis: m.diagnosis,
+        coreConcept: m.coreConcept
+      });
       const box = document.getElementById('detail-ai-feedback');
-      box.innerHTML = (res.usedFallback ? renderFallbackBannerHTML(res.reason) : '') + `<div class="whitespace-pre-line">${res.data}</div>`;
+      box.innerHTML = (res.usedFallback ? renderFallbackBannerHTML(res.reason) : '') + `<div class="whitespace-pre-line">${escapeHtml(res.data)}</div>`;
       box.classList.remove('hidden');
     };
 
